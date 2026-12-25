@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "api_key_scopes": [
+    "read",
+    "write",
+    "agent",
+    "admin"
+  ],
+  "bench_statuses": [
+    "online",
+    "offline",
+    "quarantined",
+    "busy"
+  ],
+  "description": "Machine-readable companion to CONTRACTS.md (the locked source of truth). If this file and CONTRACTS.md disagree, CONTRACTS.md wins.",
+  "faults": [
+    "brownout",
+    "bus_off",
+    "latency_spike",
+    "sensor_stuck",
+    "none"
+  ],
+  "redis_channels": {
+    "bench_commands": "bench:{bench_id}:commands",
+    "bench_telemetry": "bench:{bench_id}:telemetry"
+  },
+  "roles": [
+    "owner",
+    "maintainer",
+    "qa_engineer",
+    "viewer"
+  ],
+  "run_states": [
+    "QUEUED",
+    "PROVISIONING",
+    "FLASHING_CANDIDATE",
+    "BASELINE_WARMUP",
+    "EXECUTING_SUITE",
+    "FAULT_DETECTED",
+    "ROLLBACK_INITIATED",
+    "VERIFYING_KNOWN_GOOD",
+    "QUARANTINED",
+    "PASSED",
+    "ROLLBACK_FAILED",
+    "CANCELLED"
+  ],
+  "run_transitions": {
+    "BASELINE_WARMUP": [
+      "EXECUTING_SUITE",
+      "FAULT_DETECTED",
+      "CANCELLED"
+    ],
+    "CANCELLED": [],
+    "EXECUTING_SUITE": [
+      "PASSED",
+      "FAULT_DETECTED",
+      "CANCELLED"
+    ],
+    "FAULT_DETECTED": [
+      "ROLLBACK_INITIATED",
+      "QUARANTINED"
+    ],
+    "FLASHING_CANDIDATE": [
+      "BASELINE_WARMUP",
+      "FAULT_DETECTED",
+      "ROLLBACK_INITIATED",
+      "CANCELLED"
+    ],
+    "PASSED": [],
+    "PROVISIONING": [
+      "FLASHING_CANDIDATE",
+      "FAULT_DETECTED",
+      "CANCELLED"
+    ],
+    "QUARANTINED": [],
+    "QUEUED": [
+      "PROVISIONING",
+      "CANCELLED"
+    ],
+    "ROLLBACK_FAILED": [
+      "QUARANTINED"
+    ],
+    "ROLLBACK_INITIATED": [
+      "VERIFYING_KNOWN_GOOD",
+      "ROLLBACK_FAILED"
+    ],
+    "VERIFYING_KNOWN_GOOD": [
+      "QUARANTINED"
+    ]
+  },
+  "signed_bundle": {
+    "description": "signature_b64 is Ed25519 over canonical JSON (sorted keys, compact separators) of manifest.",
+    "properties": {
+      "manifest": {
+        "properties": {
+          "bench_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "files": {
+            "additionalProperties": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "firmware_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "org_id": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "suite_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "org_id",
+          "bench_id",
+          "firmware_sha256",
+          "suite_id",
+          "created_at",
+          "files"
+        ],
+        "type": "object"
+      },
+      "payload": {
+        "required": [
+          "run",
+          "steps",
+          "transitions",
+          "rollback_timeline",
+          "diff",
+          "traces_csv"
+        ],
+        "type": "object"
+      },
+      "public_key_b64": {
+        "type": "string"
+      },
+      "signature_b64": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "manifest",
+      "signature_b64",
+      "public_key_b64",
+      "payload"
+    ],
+    "type": "object"
+  },
+  "sla": {
+    "properties": {
+      "assertion_failures": {
+        "type": "integer"
+      },
+      "max_error_frame_rate": {
+        "type": "number"
+      },
+      "max_p99_latency_ms": {
+        "type": "number"
+      },
+      "max_temp_c": {
+        "type": "number"
+      },
+      "watchdog_timeout_ms": {
+        "type": "number"
+      }
+    },
+    "type": "object"
+  },
+  "telemetry_frame": {
+    "properties": {
+      "bench_id": {
+        "type": "string"
+      },
+      "bus_error_rate": {
+        "type": "number"
+      },
+      "current_a": {
+        "type": "number"
+      },
+      "fault": {
+        "enum": [
+          null,
+          "brownout",
+          "bus_off",
+          "latency_spike",
+          "sensor_stuck"
+        ],
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "loop_latency_ms": {
+        "type": "number"
+      },
+      "metrics": {
+        "type": "object"
+      },
+      "run_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "temp_c": {
+        "type": "number"
+      },
+      "ts": {
+        "description": "epoch seconds",
+        "type": "number"
+      },
+      "voltage_v": {
+        "type": "number"
+      },
+      "watchdog_age_ms": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "ts",
+      "bench_id",
+      "loop_latency_ms",
+      "bus_error_rate",
+      "temp_c",
+      "current_a",
+      "watchdog_age_ms",
+      "voltage_v"
+    ],
+    "type": "object"
+  },
+  "test_plan": {
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "sla": {
+        "$ref": "#/sla"
+      },
+      "steps": {
+        "items": {
+          "properties": {
+            "duration_s": {
+              "type": "number"
+            },
+            "metric": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "lt",
+                "gt",
+                "between"
+              ]
+            },
+            "stimulus": {
+              "type": "object"
+            },
+            "threshold": {
+              "type": [
+                "number",
+                "array"
+              ]
+            },
+            "type": {
+              "enum": [
+                "assert",
+                "wait",
+                "stimulus",
+                "measure"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "type"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "name",
+      "steps"
+    ],
+    "type": "object"
+  },
+  "title": "BenchForge HIL shared schemas",
+  "ws_messages": {
+    "client_to_server": [
+      "pong"
+    ],
+    "ping_interval_s": 25,
+    "server_to_client": [
+      "telemetry",
+      "state",
+      "heartbeat",
+      "ping"
+    ]
+  }
+}
