@@ -1,0 +1,3 @@
+# Only needed for ADAPTER=serial with a real UART device.
+# The agent imports pyserial lazily and runs without it for virtual/HTTP/MQTT-bridge modes.
+pyserial==3.5
