@@ -329,7 +329,7 @@ export function CommandPalette() {
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: reduced ? 0 : 0.18, ease: EASE }}
-              className="absolute inset-0 bg-bg/70"
+              className="scrim absolute inset-0"
               onClick={() => closePalette()}
               aria-hidden
             />
@@ -340,7 +340,7 @@ export function CommandPalette() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: reduced ? 0 : -6 }}
                 transition={{ duration: reduced ? 0 : 0.22, ease: EASE }}
-                className="pointer-events-auto w-full max-w-[640px] border border-line bg-panel"
+                className="frost pop pointer-events-auto w-full max-w-[640px] overflow-hidden rounded-2xl border border-line bg-panel"
               >
                 <div className="flex items-center gap-2.5 border-b border-line px-3.5">
                   <span className="shrink-0 text-dim"><Icon d={SEARCH_ICON} size={16} /></span>
@@ -417,7 +417,7 @@ export function CommandPalette() {
                               <motion.div
                                 layoutId="palette-selection" aria-hidden
                                 transition={{ duration: reduced ? 0 : 0.18, ease: EASE }}
-                                className="absolute inset-0 bg-panel2"
+                                className="absolute inset-0 rounded-lg bg-panel2"
                               >
                                 <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" />
                               </motion.div>

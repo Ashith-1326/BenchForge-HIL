@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../styles/color-cycle.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
@@ -11,25 +12,37 @@
   --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 
-/* Light: cool-neutral paper, semantic accents darkened for contrast. */
+/* Bright default: daylight ivory canvas, frosted white surfaces over the
+   color-cycle aurora, slate ink, semantic status colors. */
 :root {
-  --bg: #F4F5F7; --panel: #FFFFFF; --panel2: #ECEEF1; --line: #D8DCE2;
-  --ink: #14171C; --dim: #5A6270; --muted: #8A919C;
-  --accent: #0369A1; --stream: #0369A1;
-  --ok: #15803D; --warn: #A16207; --bad: #DC2626;
-  --on-accent: #FFFFFF; --grid: rgba(20, 23, 28, 0.06);
+  --bg: #F7F8FC;
+  --panel: rgba(255, 255, 255, 0.78);
+  --panel2: rgba(241, 245, 249, 0.72);
+  --line: rgba(15, 23, 42, 0.09);
+  --ink: #0F172A; --dim: #475569; --muted: #64748B;
+  --accent: #4F46E5; --stream: #0891B2;
+  --ok: #059669; --warn: #D97706; --bad: #E11D48;
+  --on-accent: #FFFFFF; --grid: rgba(15, 23, 42, 0.07);
+  --scrim: rgba(15, 23, 42, 0.28);
+  --shadow-pop: 0 18px 48px -12px rgba(15, 23, 42, 0.22), 0 4px 14px -4px rgba(15, 23, 42, 0.12);
   /* next/font variables are set on <html> in app/layout.tsx. */
   --font-sans: var(--font-inter), ui-sans-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-  --ease-terminal: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-terminal: cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* Dark: near-black canvas, hairline rules, one sky accent + semantics. */
+/* Dark variant of the same system: deep slate canvas, frosted dark
+   surfaces, same aurora at lower opacity (see color-cycle.css). */
 .dark {
-  --bg: #0A0B0D; --panel: #111317; --panel2: #171A20; --line: #232730;
-  --ink: #F2F4F7; --dim: #8B92A0; --muted: #555C69;
-  --accent: #38BDF8; --stream: #38BDF8;
-  --ok: #22C55E; --warn: #EAB308; --bad: #EF4444;
-  --on-accent: #06222F; --grid: rgba(242, 244, 247, 0.05);
+  --bg: #0B0F17;
+  --panel: rgba(17, 24, 39, 0.72);
+  --panel2: rgba(30, 41, 59, 0.66);
+  --line: rgba(226, 232, 240, 0.10);
+  --ink: #F1F5F9; --dim: #A8B3C2; --muted: #7C8DA6;
+  --accent: #818CF8; --stream: #22D3EE;
+  --ok: #34D399; --warn: #FBBF24; --bad: #FB7185;
+  --on-accent: #111827; --grid: rgba(226, 232, 240, 0.06);
+  --scrim: rgba(2, 6, 23, 0.55);
+  --shadow-pop: 0 18px 48px -12px rgba(0, 0, 0, 0.55), 0 4px 14px -4px rgba(0, 0, 0, 0.4);
 }
 
 html { color-scheme: light; } html.dark { color-scheme: dark; }
@@ -43,7 +56,7 @@ body {
 ::selection { background: var(--accent); color: var(--on-accent); }
 input, select, textarea { outline: none; }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
 
 /* Hairline scrollbars: thin, square, no thumb inset. */
 * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
@@ -53,7 +66,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 ::-webkit-scrollbar-corner { background: transparent; }
 
-/* Shared utilities for the terminal aesthetic. */
+/* Frosted surface: translucent panel + blur so the aurora reads through.
+   Soft elevation is reserved for drawers/modals/palette (.pop). */
+.frost { backdrop-filter: blur(16px) saturate(1.45); -webkit-backdrop-filter: blur(16px) saturate(1.45); }
+.frost-soft { backdrop-filter: blur(10px) saturate(1.3); -webkit-backdrop-filter: blur(10px) saturate(1.3); }
+.pop { box-shadow: var(--shadow-pop); }
+.scrim { background: var(--scrim); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+
+/* Shared utilities. */
 .ease-terminal { transition-timing-function: var(--ease-terminal); }
 .hairline { border: 1px solid var(--line); }
 .hairline-t { border-top: 1px solid var(--line); }

@@ -38,7 +38,8 @@ function FrozenRouter({ children }: { children: ReactNode }) {
 /**
  * Content-plane route transition. Mounted once in app/layout.tsx around
  * {children} so the chrome (rail, telemetry strip) never unmounts; only the
- * page plane cross-fades/slides (opacity + 6px, 0.24s, terminal curve).
+ * page plane cross-fades out; app/template.tsx owns the entrance
+ * (opacity/y/scale) so the two never double-animate.
  * app/template.tsx is a pass-through: a template remounts per navigation,
  * which would destroy AnimatePresence state and kill exit animations.
  */
@@ -49,12 +50,12 @@ export function MissionStage({ children }: { children: ReactNode }) {
     <AnimatePresence mode="wait">
       <motion.div
         key={pathname}
-        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+        initial={{ opacity: 0 }}
         animate={{ opacity: 1, y: 0 }}
         exit={reduced
           ? { opacity: 0, transition: { duration: 0.01 } }
           : { opacity: 0, y: -4, transition: { duration: 0.14, ease: EASE } }}
-        transition={reduced ? { duration: 0.01 } : { duration: 0.24, ease: EASE }}
+        transition={reduced ? { duration: 0.01 } : { duration: 0.18, ease: EASE }}
       >
         <FrozenRouter>{children}</FrozenRouter>
       </motion.div>

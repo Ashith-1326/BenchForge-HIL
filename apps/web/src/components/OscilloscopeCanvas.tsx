@@ -26,9 +26,9 @@ interface Channel {
   hi: number;
 }
 const CHANNELS: Channel[] = [
-  { key: "loop_latency_ms", tag: "CH1", label: "Loop latency", unit: "ms", colorVar: "--stream", fallback: "#38BDF8", digits: 2, lo: 0, hi: 40 },
-  { key: "voltage_v", tag: "CH2", label: "Rail voltage", unit: "V", colorVar: "--ok", fallback: "#22C55E", digits: 2, lo: 9, hi: 13.5 },
-  { key: "temp_c", tag: "CH3", label: "Temperature", unit: "°C", colorVar: "--warn", fallback: "#EAB308", digits: 1, lo: 20, hi: 90 },
+  { key: "loop_latency_ms", tag: "CH1", label: "Loop latency", unit: "ms", colorVar: "--stream", fallback: "#0891B2", digits: 2, lo: 0, hi: 40 },
+  { key: "voltage_v", tag: "CH2", label: "Rail voltage", unit: "V", colorVar: "--ok", fallback: "#059669", digits: 2, lo: 9, hi: 13.5 },
+  { key: "temp_c", tag: "CH3", label: "Temperature", unit: "°C", colorVar: "--warn", fallback: "#D97706", digits: 1, lo: 20, hi: 90 },
 ];
 
 interface Snapshot {
@@ -217,9 +217,9 @@ export function OscilloscopeCanvas({ className = "" }: { className?: string }) {
 
     // Theme colors from CSS vars, cached; refreshed on theme class change.
     const FALLBACK: Record<string, string> = {
-      "--bg": "#0A0B0D", "--panel": "#111317", "--line": "#232730", "--ink": "#F2F4F7",
-      "--dim": "#8B92A0", "--muted": "#555C69", "--stream": "#38BDF8", "--ok": "#22C55E",
-      "--warn": "#EAB308", "--bad": "#EF4444",
+      "--bg": "#F7F8FC", "--panel": "rgba(255,255,255,0.78)", "--line": "rgba(15,23,42,0.09)", "--ink": "#0F172A",
+      "--dim": "#475569", "--muted": "#64748B", "--stream": "#0891B2", "--ok": "#059669",
+      "--warn": "#D97706", "--bad": "#E11D48",
     };
     let colors: Record<string, string> = { ...FALLBACK };
     let colorsAt = 0;

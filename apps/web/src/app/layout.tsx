@@ -24,7 +24,12 @@ export const metadata: Metadata = {
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`dark ${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Bright is the default; restore a saved dark choice before paint. */}
+        <script dangerouslySetInnerHTML={{ __html:
+          "try{if(localStorage.getItem('benchforge.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}" }} />
+      </head>
       <body><Providers>{children}</Providers></body>
     </html>
   );

@@ -10,7 +10,6 @@ import { runState } from "@/lib/types";
 import { EASE, I, Icon } from "@/components/ui";
 import { ThemeToggle } from "@/components/Providers";
 import { MissionStage } from "@/components/motion/MissionStage";
-import { RouteProgress } from "@/components/motion/RouteProgress";
 import { CommandPalette } from "@/components/CommandPalette";
 // CommandPalette listens for Cmd+K and the "benchforge:palette" window
 // event dispatched by the telemetry-strip button.
@@ -76,7 +75,7 @@ function TelemetryStrip() {
 
   const apiDown = benches.isError || rtt === -1;
   return (
-    <div className="tnum sticky top-0 z-40 flex h-11 items-center gap-4 overflow-x-auto border-b border-line bg-panel px-4 text-[12px]">
+    <div className="frost tnum sticky top-0 z-40 flex h-11 items-center gap-4 overflow-x-auto border-b border-line bg-panel px-4 text-[12px]">
       <span className="flex shrink-0 items-center gap-2 whitespace-nowrap">
         <span className="text-dim">Benches</span>
         {benches.isPending
@@ -100,7 +99,7 @@ function TelemetryStrip() {
         <>
           <Divider />
           <Link href={`/app/runs/${firstRollback.id}`}
-            className="ease-terminal flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] border border-bad/60 px-2 py-1 text-bad transition-colors duration-150 hover:bg-panel2">
+            className="ease-terminal flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-bad/60 px-2 py-1 text-bad transition-colors duration-150 hover:bg-panel2">
             <span aria-hidden className="h-1.5 w-1.5 bg-bad" />
             <span>Rollback in progress</span>
             <span className="text-dim">{runState(firstRollback).replaceAll("_", " ").toLowerCase()}</span>
@@ -114,7 +113,7 @@ function TelemetryStrip() {
           aria-label="Open command palette"
           title="Command palette (Cmd+K)"
           onClick={() => window.dispatchEvent(new CustomEvent("benchforge:palette"))}
-          className="ease-terminal flex items-center gap-2 rounded-[2px] border border-line px-2 py-1 text-dim transition-colors duration-150 hover:border-dim hover:text-ink">
+          className="ease-terminal flex items-center gap-2 rounded-lg border border-line px-2 py-1 text-dim transition-colors duration-150 hover:border-dim hover:text-ink">
           <Icon d={I.search} size={12} />
           <span className="hidden sm:inline">Search</span>
           <kbd className="tnum border border-line bg-panel2 px-1 text-[10px] leading-4 text-muted">Cmd K</kbd>
@@ -161,11 +160,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
-      <RouteProgress />
       <CommandPalette />
       <aside
         style={{ width: collapsed ? 56 : 220 }}
-        className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r border-line bg-panel md:flex ${
+        className={`sticky top-0 hidden h-screen shrink-0 frost flex-col overflow-hidden border-r border-line bg-panel md:flex ${
           railReady ? "ease-terminal transition-[width] duration-200" : ""
         }`}>
         <div className={`flex items-start border-b border-line px-3 py-3 ${collapsed ? "flex-col items-center gap-2" : "justify-between"}`}>
@@ -182,7 +180,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <button onClick={toggleRail}
             aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
             title={collapsed ? "Expand navigation" : "Collapse navigation"}
-            className="ease-terminal shrink-0 rounded-[2px] border border-line p-1 text-dim transition-colors duration-150 hover:border-dim hover:text-ink">
+            className="ease-terminal shrink-0 rounded-lg border border-line p-1 text-dim transition-colors duration-150 hover:border-dim hover:text-ink">
             <Icon d={collapsed ? I.chevR : I.chevL} size={13} />
           </button>
         </div>
@@ -198,7 +196,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 } ${active ? "text-ink" : "text-dim hover:text-ink"}`}>
                 {active && (
                   <motion.span layoutId="nav-bg" aria-hidden
-                    className="absolute inset-0 bg-panel2"
+                    className="absolute inset-0 rounded-lg bg-panel2"
                     transition={{ duration: 0.24, ease: EASE }} />
                 )}
                 {active && (
@@ -221,14 +219,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           )}
           <button onClick={signOut}
             aria-label="Sign out" title="Sign out"
-            className={`ease-terminal flex items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 text-[12px] text-dim transition-colors duration-150 hover:border-dim hover:text-ink ${collapsed ? "" : "mt-2"}`}>
+            className={`ease-terminal flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-[12px] text-dim transition-colors duration-150 hover:border-dim hover:text-ink ${collapsed ? "" : "mt-2"}`}>
             <Icon d={I.signout} size={13} />
             {!collapsed && <span>Sign out</span>}
           </button>
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <header className="flex items-center gap-1 overflow-x-auto border-b border-line bg-panel px-3 py-2 md:hidden">
+        <header className="frost flex items-center gap-1 overflow-x-auto border-b border-line bg-panel px-3 py-2 md:hidden">
           <span className="mr-2 shrink-0 font-mono text-[13px] font-semibold">BF<span className="text-accent">.</span></span>
           {NAV.map((n) => {
             const active = n.exact ? pathname === n.href : pathname.startsWith(n.href);

@@ -162,7 +162,7 @@ export function QuarantineDrawer({
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: reduced ? 0 : 0.2, ease: EASE }}
-            className="absolute inset-0 bg-bg/70"
+            className="scrim absolute inset-0"
             onClick={() => { if (!pending) onClose(); }}
             aria-hidden
           />
@@ -173,7 +173,7 @@ export function QuarantineDrawer({
             exit={{ x: reduced ? 0 : "100%" }}
             transition={{ duration: reduced ? 0 : 0.34, ease: EASE }}
             onKeyDown={trapTab}
-            className="absolute inset-y-0 right-0 flex h-full w-[min(420px,100vw)] flex-col border-l border-line bg-panel"
+            className="frost pop absolute inset-y-0 right-0 flex h-full w-[min(420px,100vw)] flex-col border-l border-line bg-panel"
           >
             <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
               <div className="min-w-0">

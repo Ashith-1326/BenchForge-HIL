@@ -5,7 +5,7 @@ import {
 } from "framer-motion";
 
 /** The one motion curve for the whole console. No bounce, no wobble. */
-export const EASE: [number, number, number, number] = [0.19, 1, 0.22, 1];
+export const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const Icon = ({ d, size = 15 }: { d: string; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -48,16 +48,16 @@ export function PageHead({ title, sub, right }: { title: string; sub?: ReactNode
   );
 }
 export const Panel = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <section className={`rounded-[2px] border border-line bg-panel ${className}`}>{children}</section>
+  <section className={`frost rounded-2xl border border-line bg-panel ${className}`}>{children}</section>
 );
 export const PanelHead = ({ title, right }: { title: string; right?: ReactNode }) => (
   <header className="flex items-center justify-between gap-3 border-b border-line px-3 py-2">
     <h2 className="text-[12px] font-medium text-dim">{title}</h2>{right}
   </header>
 );
-export const btn = "ease-terminal inline-flex items-center gap-1.5 rounded-[2px] border border-line bg-panel2 px-2.5 py-1.5 text-[13px] leading-none text-ink transition-colors duration-150 hover:border-dim disabled:pointer-events-none disabled:opacity-40";
-export const btnAccent = "ease-terminal inline-flex items-center gap-1.5 rounded-[2px] border border-accent bg-accent px-2.5 py-1.5 text-[13px] font-medium leading-none text-[var(--on-accent)] transition-opacity duration-150 hover:opacity-90 disabled:pointer-events-none disabled:opacity-40";
-export const input = "w-full rounded-[2px] border border-line bg-bg px-2 py-1.5 text-[13px] text-ink placeholder:text-muted";
+export const btn = "ease-terminal inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px] leading-none text-ink transition-colors duration-150 hover:border-dim disabled:pointer-events-none disabled:opacity-40";
+export const btnAccent = "ease-terminal inline-flex items-center gap-1.5 rounded-lg border border-accent bg-accent px-2.5 py-1.5 text-[13px] font-medium leading-none text-[var(--on-accent)] transition-opacity duration-150 hover:opacity-90 disabled:pointer-events-none disabled:opacity-40";
+export const input = "w-full rounded-lg border border-line bg-panel px-2 py-1.5 text-[13px] text-ink placeholder:text-muted";
 export const label = "mb-1 block text-[12px] font-medium text-dim";
 
 const TONES: Record<string, string> = {
@@ -71,7 +71,7 @@ const TONES: Record<string, string> = {
 export function Chip({ value }: { value: string }) {
   const tone = TONES[value] ?? "text-accent border-accent/50";
   return (
-    <span className={`tnum inline-flex items-center gap-1.5 rounded-[2px] border px-1.5 py-[3px] text-[11px] leading-none ${tone}`}>
+    <span className={`tnum inline-flex items-center gap-1.5 rounded-full border px-2 py-[3px] text-[11px] leading-none ${tone}`}>
       <span className="h-1.5 w-1.5 shrink-0 bg-current" aria-hidden />
       {value.replaceAll("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())}
     </span>
@@ -91,7 +91,7 @@ export function AnimatedNumber({ value, format = (n: number) => String(Math.roun
 }
 export function Stat({ k, v, hint, className = "" }: { k: string; v: ReactNode; hint?: string; className?: string }) {
   return (
-    <div className={`rounded-[2px] border border-line bg-panel px-3 py-2.5 ${className}`}>
+    <div className={`frost rounded-2xl border border-line bg-panel px-3 py-2.5 ${className}`}>
       <div className="text-[12px] font-medium text-dim">{k}</div>
       <div className="tnum mt-1 text-[22px] font-medium leading-none">{v}</div>
       {hint && <div className="mt-1.5 text-[12px] text-muted">{hint}</div>}
@@ -107,7 +107,7 @@ const WIREFRAME: string[][] = [
 ];
 export const Loading = ({ what = "data" }: { what?: string }) => (
   <div role="status" aria-busy="true" aria-label={`Loading ${what}`}
-    className="rounded-[2px] border border-line bg-panel">
+    className="frost rounded-2xl border border-line bg-panel">
     <div className="tnum border-b border-line px-3 py-2 text-[12px] text-dim">Loading {what}…</div>
     <div aria-hidden>
       {WIREFRAME.map((row, i) => (
@@ -122,7 +122,7 @@ export const Loading = ({ what = "data" }: { what?: string }) => (
 );
 export function ErrorBox({ error, retry }: { error: unknown; retry?: () => void }) {
   return (
-    <div role="alert" className="rounded-[2px] border border-bad/60 bg-panel px-3 py-3 text-[13px]">
+    <div role="alert" className="frost rounded-2xl border border-bad/60 bg-panel px-3 py-3 text-[13px]">
       <span className="font-medium text-bad">Request failed.</span>{" "}
       <span className="text-dim">{error instanceof Error ? error.message : String(error)}</span>
       {retry && <button className={`${btn} ml-3`} onClick={retry}>Retry</button>}
@@ -140,7 +140,7 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
           <tr>
             {head.map((h) => (
               <th key={h} scope="col"
-                className="tnum sticky top-0 z-10 border-b border-line bg-panel px-3 py-2 text-[11px] font-medium text-dim">
+                className="frost-soft tnum sticky top-0 z-10 border-b border-line bg-panel px-3 py-2 text-[11px] font-medium text-dim">
                 {h}
               </th>
             ))}
@@ -216,13 +216,13 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: reduced ? 0.01 : 0.16, ease: EASE }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+      className="scrim fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <motion.div role="dialog" aria-modal="true" aria-label={title}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
         transition={{ duration: reduced ? 0.01 : 0.2, ease: EASE }}
-        className="w-full max-w-md rounded-[2px] border border-line bg-panel"
+        className="frost pop w-full max-w-md rounded-2xl border border-line bg-panel"
         onClick={(e) => e.stopPropagation()}>
         <header className="flex items-center justify-between border-b border-line px-3 py-2.5">
           <h2 className="text-[14px] font-semibold">{title}</h2>

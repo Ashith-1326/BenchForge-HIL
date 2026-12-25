@@ -1,0 +1,76 @@
+/* BenchForge color-cycle system: slow ambient aurora behind frosted surfaces.
+   Cyan -> Indigo -> Rose -> Warm Amber, 22s ease-in-out, low opacity.
+   GPU-only: transform + filter hue-rotate on the wash; opacity on tint edge. */
+:root {
+  --cc-cyan: #06B6D4; --cc-indigo: #6366F1; --cc-rose: #EC4899; --cc-amber: #F59E0B;
+  --cc-cycle: 22s;
+  --cc-wash-opacity: 0.24;
+  --cc-dot: rgba(15, 23, 42, 0.18);
+  --cc-spotlight: rgba(255, 255, 255, 0.55);
+}
+.dark {
+  --cc-wash-opacity: 0.13;
+  --cc-dot: rgba(226, 232, 240, 0.14);
+  --cc-spotlight: rgba(148, 163, 184, 0.10);
+}
+
+.bf-aurora-wash {
+  position: absolute; inset: -18%;
+  opacity: var(--cc-wash-opacity);
+  background:
+    radial-gradient(38% 34% at 18% 12%, var(--cc-cyan) 0%, transparent 70%),
+    radial-gradient(42% 38% at 84% 8%, var(--cc-indigo) 0%, transparent 72%),
+    radial-gradient(40% 42% at 78% 88%, var(--cc-rose) 0%, transparent 72%),
+    radial-gradient(36% 34% at 12% 92%, var(--cc-amber) 0%, transparent 70%);
+  filter: saturate(1.05);
+  will-change: transform, filter;
+  animation: bf-aurora var(--cc-cycle) ease-in-out infinite;
+}
+@keyframes bf-aurora {
+  0%   { transform: translate3d(-1.5%, -1%, 0) scale(1);    filter: hue-rotate(0deg) saturate(1.05); }
+  25%  { transform: translate3d(1.5%, 0.5%, 0) scale(1.04); filter: hue-rotate(38deg) saturate(1.1); }
+  50%  { transform: translate3d(1%, 1.5%, 0) scale(1.02);   filter: hue-rotate(84deg) saturate(1.05); }
+  75%  { transform: translate3d(-1%, 1%, 0) scale(1.05);   filter: hue-rotate(38deg) saturate(1.12); }
+  100% { transform: translate3d(-1.5%, -1%, 0) scale(1);    filter: hue-rotate(0deg) saturate(1.05); }
+}
+
+.bf-dot-matrix {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(var(--cc-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.35;
+  mask-image: radial-gradient(120% 90% at 50% 0%, black 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, black 55%, transparent 100%);
+}
+.dark .bf-dot-matrix { opacity: 0.22; }
+
+.bf-spotlight {
+  position: absolute; inset: 0;
+  background: radial-gradient(520px circle at var(--px, 50%) var(--py, 30%),
+    var(--cc-spotlight) 0%, transparent 65%);
+}
+
+/* Subtle health tint at the edges only; semantics stay on indicators. */
+.bf-health-edge {
+  position: absolute; inset: 0; opacity: 0;
+  transition: opacity 900ms ease;
+  box-shadow: inset 0 0 120px 8px var(--bf-edge, transparent);
+}
+.bf-health-edge[data-health="warning"] { --bf-edge: rgba(217, 119, 6, 0.14); opacity: 1; }
+.bf-health-edge[data-health="rollback"] { --bf-edge: rgba(225, 29, 72, 0.18); opacity: 1; }
+
+/* Route progress bar fill: same cycle, sliding. */
+.bf-route-bar {
+  background: linear-gradient(90deg, var(--cc-cyan), var(--cc-indigo), var(--cc-rose), var(--cc-amber), var(--cc-cyan));
+  background-size: 200% 100%;
+  animation: bf-route-slide 2.4s linear infinite;
+}
+@keyframes bf-route-slide {
+  from { background-position: 0% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-aurora-wash, .bf-route-bar { animation: none !important; }
+  .bf-health-edge { transition: none; }
+}

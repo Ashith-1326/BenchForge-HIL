@@ -35,10 +35,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     } finally { setBusy(false); }
   }
   return (
-    <main className="flex min-h-screen items-center justify-center bg-bg p-4">
+    <main className="flex min-h-screen items-center justify-center p-4">
       <motion.div className="w-full max-w-sm"
         initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.19, 1, 0.22, 1] }}>
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
             <div className="font-mono text-lg font-semibold tracking-tight text-ink">
@@ -50,7 +50,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </div>
           <ThemeToggle />
         </div>
-        <div className="border border-line bg-panel">
+        <div className="frost pop rounded-2xl border border-line bg-panel">
           <div className="flex items-center justify-between border-b border-line px-5 py-2.5">
             <span className="font-mono text-xs text-dim">
               {mode === "login" ? "Sign in" : "Register"}
