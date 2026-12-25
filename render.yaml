@@ -55,7 +55,7 @@ services:
     # command below running the same migration before uvicorn binds.
     # Start command: migrate (idempotent), then serve. `$PORT` is injected
     # by Render; never hard-code 8000 here.
-    dockerCommand: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
+    dockerCommand: sh -c "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
     envVars:
       - key: PORT
         value: "10000"    # Render injects PORT anyway; explicit for clarity
@@ -101,49 +101,6 @@ services:
       - key: RENDER_EXTERNAL_URL
         value: https://benchforge-api.onrender.com
 
-  # ── Background worker (same image as API) ───────────────────────────────
-  # PAID REQUIRED: Render has no free worker plan. Delete this service for
-  # a $0 demo and accept that async jobs are not processed (see header).
-  - type: worker
-    name: benchforge-worker
-    runtime: docker
-    plan: starter         # cheapest paid plan; workers cannot be free
-    region: oregon
-    dockerfilePath: ./apps/api/Dockerfile
-    dockerContext: ./apps/api
-    dockerCommand: python -m app.worker
-    envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: benchforge-db
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          name: benchforge-redis
-          type: redis
-          property: connectionString
-      - key: JWT_SECRET
-        fromService:
-          name: benchforge-api
-          type: web
-          envVarKey: JWT_SECRET
-      - key: AGENT_REGISTRATION_TOKEN
-        fromService:
-          name: benchforge-api
-          type: web
-          envVarKey: AGENT_REGISTRATION_TOKEN
-      - key: BUNDLE_SIGNING_PRIVATE_KEY
-        sync: false                # MUST match benchforge-api's value
-      - key: STRIPE_SECRET_KEY
-        sync: false
-      - key: STRIPE_WEBHOOK_SECRET
-        sync: false
-      - key: STRIPE_PRICE_ID
-        sync: false
-      - key: SLACK_WEBHOOK_URL
-        sync: false
-      - key: GITHUB_TOKEN
-        sync: false
 
   # ── Web (Next.js) ───────────────────────────────────────────────────────
   - type: web
@@ -164,33 +121,3 @@ services:
       - key: NEXT_PUBLIC_API_URL
         value: https://benchforge-api.onrender.com
 
-  # ── Demo bench agent (virtual adapter, no hardware) ─────────────────────
-  # PAID REQUIRED (worker). This is the always-on simulated bench that makes
-  # the hosted demo actually execute runs end-to-end. For a $0 demo, delete
-  # it and run `apps/agent` locally against the deployed API instead.
-  - type: worker
-    name: benchforge-agent-demo
-    runtime: docker
-    plan: starter
-    region: oregon
-    dockerfilePath: ./apps/agent/Dockerfile
-    dockerContext: ./apps/agent
-    envVars:
-      - key: API_URL
-        value: https://benchforge-api.onrender.com
-      - key: AGENT_REGISTRATION_TOKEN
-        fromService:
-          name: benchforge-api
-          type: web
-          envVarKey: AGENT_REGISTRATION_TOKEN
-      - key: AGENT_DEMO_MODE
-        value: "true"
-      - key: ADAPTER
-        value: virtual
-      - key: BENCH_NAME
-        value: demo-bench-01
-      - key: ORG_SLUG
-        sync: false       # slug of the org the demo bench registers into;
-                          # create that org in the UI first, then set this
-      - key: TELEMETRY_HZ
-        value: "20"
