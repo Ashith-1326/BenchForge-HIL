@@ -123,9 +123,9 @@ export default function BillingPage() {
                     </div>
                     <div className="h-2 border border-line bg-bg" role="progressbar"
                       aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={b.label}>
-                      <motion.div className={`h-full ${pct > 90 ? "bg-bad" : pct > 70 ? "bg-warn" : "bg-accent"}`}
-                        initial={{ width: 0 }} animate={{ width: `${b.limit ? pct : 100}%` }}
-                        transition={{ duration: 0.6, ease: "easeOut" }} />
+                      <motion.div className={`h-full origin-left ${pct > 90 ? "bg-bad" : pct > 70 ? "bg-warn" : "bg-accent"}`}
+                        initial={{ scaleX: 0 }} animate={{ scaleX: (b.limit ? pct : 100) / 100 }}
+                        transition={{ type: "spring", stiffness: 90, damping: 20 }} />
                     </div>
                   </div>
                 );

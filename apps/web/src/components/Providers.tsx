@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
 import { useAuth } from "@/lib/auth-store";
+import { Ambient } from "./Ambient";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient({
@@ -17,7 +18,7 @@ export function Providers({ children }: { children: ReactNode }) {
   }, [hydrate]);
   return (
     <QueryClientProvider client={client}>
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      <MotionConfig reducedMotion="user"><Ambient /><div className="relative z-10">{children}</div></MotionConfig>
     </QueryClientProvider>
   );
 }
@@ -33,7 +34,7 @@ export function ThemeToggle() {
         localStorage.setItem("benchforge.theme", next ? "dark" : "light");
         setDark(next);
       }}>
-      {dark ? "LIGHT" : "DARK"}
+      {dark ? "Light" : "Dark"}
     </button>
   );
 }

@@ -1,5 +1,5 @@
 "use client";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
@@ -11,6 +11,7 @@ import { ago, fmtDate, shortId } from "@/lib/format";
 import { Chip, Empty, ErrorBox, I, Icon, Loading, Modal, PageHead, Panel, PanelHead, Table, btn, btnAccent, input, label } from "@/components/ui";
 import { TraceCanvas } from "@/components/TraceCanvas";
 import { StateStepper } from "@/components/Stepper";
+import { useAmbient } from "@/lib/ambient-store";
 
 const FAULTS: { id: Fault; label: string; hint: string }[] = [
   { id: "brownout", label: "Brownout", hint: "rail sag" },
@@ -59,6 +60,14 @@ export default function BenchConsole({ params }: { params: Promise<{ id: string 
       .sort((x, y) => String(y.created_at ?? "").localeCompare(String(x.created_at ?? "")))[0];
   const currentRun = (runs.data ?? []).find((r) =>
     !["PASSED", "QUARANTINED", "ROLLBACK_FAILED", "CANCELLED"].includes(runState(r)));
+  const setHealth = useAmbient((s) => s.setHealth);
+  const runStateNow = currentRun ? runState(currentRun) : null;
+  useEffect(() => {
+    setHealth(
+      runStateNow && ["ROLLBACK_INITIATED", "FAULT_DETECTED", "VERIFYING_KNOWN_GOOD"].includes(runStateNow)
+        ? "rollback" : b.status === "quarantined" ? "warning" : "nominal");
+    return () => setHealth("nominal");
+  }, [runStateNow, b.status, setHealth]);
 
   return (
     <>
@@ -66,8 +75,12 @@ export default function BenchConsole({ params }: { params: Promise<{ id: string 
         sub={`${b.adapter_type ?? "adapter —"} · ${b.location ?? "no location"} · heartbeat ${ago(b.last_heartbeat_at)}`}
         right={
           <div className="flex items-center gap-2">
-            <span className={`tnum border px-2 py-1 text-xs ${wsStatus === "live" ? "border-ok/50 text-ok" : "border-warn/50 text-warn"}`}>
-              {wsStatus === "live" ? "● WS LIVE" : wsStatus === "reconnecting" ? `○ RECONNECTING (#${attempt})` : `○ WS ${wsStatus.toUpperCase()}`}
+            <span className={`tnum inline-flex items-center gap-1.5 border px-2 py-1 text-xs ${wsStatus === "live" ? "border-ok/50 text-ok" : "border-warn/50 text-warn"}`}>
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                {wsStatus === "live" && <span className="absolute inset-0 animate-ping rounded-full bg-current opacity-60" />}
+              </span>
+              {wsStatus === "live" ? "Stream live" : wsStatus === "reconnecting" ? `Reconnecting (#${attempt})` : `Stream ${wsStatus}`}
             </span>
             <Chip value={b.status} />
           </div>
@@ -121,7 +134,10 @@ export default function BenchConsole({ params }: { params: Promise<{ id: string 
               const isActive = fw && b.active_firmware_id === fw.id;
               const isGood = fw && b.last_known_good_firmware_id === fw.id;
               return (
-                <div key={slot} className={`bg-panel px-4 py-3 ${isActive ? "shadow-[inset_0_0_0_1px_var(--accent)]" : ""}`}>
+                <div key={slot} className="relative bg-panel px-4 py-3">
+                  {isActive && <motion.span layoutId="slot-active" aria-hidden
+                    className="pointer-events-none absolute inset-0 border border-accent"
+                    transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-lg font-semibold">Slot {slot}</span>
                     {isActive && <span className="tnum text-xs font-semibold text-accent">Active</span>}
@@ -168,6 +184,7 @@ export default function BenchConsole({ params }: { params: Promise<{ id: string 
             </Table>}
       </Panel>
 
+      <AnimatePresence>
       {releaseOpen && (
         <Modal title="Release quarantine" onClose={() => setReleaseOpen(false)}>
           <p className="mb-3 text-sm text-dim">
@@ -187,6 +204,7 @@ export default function BenchConsole({ params }: { params: Promise<{ id: string 
           </div>
         </Modal>
       )}
+      </AnimatePresence>
     </>
   );
 }

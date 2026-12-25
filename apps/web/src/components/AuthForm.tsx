@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-store";
 import type { AuthResponse } from "@/lib/types";
 import { btnAccent, input, label } from "./ui";
 import { ThemeToggle } from "./Providers";
+import { SignalRibbon } from "./SignalRibbon";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -31,12 +32,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     } finally { setBusy(false); }
   }
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-sm">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
+      <div className="absolute inset-x-0 top-1/2 h-56 -translate-y-1/2 opacity-60"><SignalRibbon /></div>
+      <div className="relative w-full max-w-sm">
         <div className="mb-6 flex items-start justify-between">
           <div>
             <div className="font-mono text-lg font-semibold tracking-tight">
-              BENCH<span className="text-accent">FORGE</span> <span className="text-dim">HIL</span>
+              Bench<span className="text-accent">Forge</span> <span className="text-dim">HIL</span>
             </div>
             <p className="mt-1 text-sm text-dim">
               {mode === "login" ? "Sign in to the fleet console." : "Create your org and first bench fleet."}
@@ -44,7 +46,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </div>
           <ThemeToggle />
         </div>
-        <form onSubmit={submit} className="space-y-3 border border-line bg-panel p-5">
+        <form onSubmit={submit} className="space-y-3 border border-line bg-panel/90 p-5 backdrop-blur-md">
           {mode === "register" && (<>
             <div><label className={label} htmlFor="name">Your name</label>
               <input id="name" className={input} required value={form.name} onChange={set("name")} autoComplete="name" /></div>

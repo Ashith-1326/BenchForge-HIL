@@ -2,10 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTelemetryStore } from "@/lib/useBenchTelemetry";
 import type { TelemetryFrame } from "@/lib/types";
+import { motion } from "framer-motion";
 import { btn } from "./ui";
 
 const SERIES = [
-  { key: "loop_latency_ms", label: "loop latency", unit: "ms", colorVar: "--accent", digits: 2 },
+  { key: "loop_latency_ms", label: "loop latency", unit: "ms", colorVar: "--stream", digits: 2 },
   { key: "voltage_v", label: "voltage", unit: "V", colorVar: "--ok", digits: 2 },
   { key: "temp_c", label: "temp", unit: "°C", colorVar: "--warn", digits: 1 },
 ] as const;
@@ -16,8 +17,9 @@ export function TraceCanvas() {
   const [windowSec, setWindowSec] = useState(30);
   const [scrubBack, setScrubBack] = useState(0); // seconds behind live edge
   const [latest, setLatest] = useState<TelemetryFrame | null>(null);
-  const stateRef = useRef({ paused, windowSec, scrubBack });
-  stateRef.current = { paused, windowSec, scrubBack };
+  const [hover, setHover] = useState<{ frac: number; frame: TelemetryFrame } | null>(null);
+  const stateRef = useRef({ paused, windowSec, scrubBack, hoverFrac: null as number | null });
+  stateRef.current = { paused, windowSec, scrubBack, hoverFrac: hover?.frac ?? null };
   const frozenRef = useRef<TelemetryFrame[]>([]);
 
   useEffect(() => {
@@ -30,9 +32,9 @@ export function TraceCanvas() {
       raf = requestAnimationFrame(draw);
       // ~60fps ceiling; skip redraw when nothing changed while live
       if (now - lastDraw < 16) return;
-      const { paused: p, windowSec: w, scrubBack: sb } = stateRef.current;
+      const { paused: p, windowSec: w, scrubBack: sb, hoverFrac } = stateRef.current;
       const all = useTelemetryStore.getState().frames;
-      if (!p && sb === 0 && all.length === lastCount) return;
+      if (!p && sb === 0 && hoverFrac == null && all.length === lastCount) return;
       lastDraw = now; lastCount = all.length;
       if (p && frozenRef.current.length === 0) frozenRef.current = all;
       if (!p) frozenRef.current = [];
@@ -84,6 +86,23 @@ export function TraceCanvas() {
         });
         ctx.stroke();
       }
+      if (hoverFrac != null && win.length > 1) {
+        const hx = hoverFrac * W;
+        ctx.strokeStyle = col("--dim"); ctx.globalAlpha = 0.8; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, 0); ctx.lineTo(hx, H); ctx.stroke(); ctx.globalAlpha = 1;
+        const target = startTs + hoverFrac * w;
+        const near = win.reduce((a, f) => (Math.abs(f.ts - target) < Math.abs(a.ts - target) ? f : a), win[0]!);
+        for (const s of SERIES) {
+          const vals = win.map((f) => f[s.key]);
+          let min = Math.min(...vals), max = Math.max(...vals);
+          if (max - min < 1e-9) { max += 0.5; min -= 0.5; }
+          const pad = (max - min) * 0.12; min -= pad; max += pad;
+          ctx.fillStyle = col(s.colorVar);
+          ctx.beginPath();
+          ctx.arc(x(near.ts), H - ((near[s.key] - min) / (max - min)) * H, 3 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       const last = win[win.length - 1] ?? null;
       setLatest((prev) => (prev?.ts === last?.ts ? prev : last));
     };
@@ -95,21 +114,50 @@ export function TraceCanvas() {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
-        <button className={btn} onClick={() => setPaused((p) => !p)}>{paused ? "▶ Resume" : "❚❚ Pause"}</button>
+        <button className={btn} onClick={() => setPaused((p) => !p)}>{paused ? "Resume" : "Pause"}</button>
         <span className="ml-2 text-[11px] text-dim">Window</span>
         {[10, 30, 60, 120].map((w) => (
-          <button key={w} onClick={() => setWindowSec(w)}
-            className={`${btn} tnum ${windowSec === w ? "border-accent text-accent" : ""}`}>{w}s</button>
+          <button key={w} onClick={() => setWindowSec(w)} aria-pressed={windowSec === w}
+            className={`${btn} tnum relative ${windowSec === w ? "text-accent" : ""}`}>
+            {windowSec === w && <motion.span layoutId="trace-window" aria-hidden
+              className="absolute inset-0 border border-accent"
+              transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+            <span className="relative">{w}s</span>
+          </button>
         ))}
         <span className="ml-2 text-[11px] text-dim">Scrub</span>
         <input type="range" min={0} max={maxScrub} step={1} value={scrubBack} aria-label="Scrub back in seconds"
           className="w-36 accent-[var(--accent)]"
           onChange={(e) => setScrubBack(Number(e.target.value))} />
-        <span className="tnum text-xs text-dim">{scrubBack === 0 ? "LIVE" : `−${scrubBack}s`}</span>
+        <span className="tnum text-xs text-dim">{scrubBack === 0 ? "Live" : `−${scrubBack}s`}</span>
         {scrubBack > 0 && <button className={btn} onClick={() => setScrubBack(0)}>Jump to live</button>}
       </div>
-      <canvas ref={canvasRef} className="block h-64 w-full" role="img"
-        aria-label="Live telemetry trace: loop latency, voltage, temperature" />
+      <div className="relative">
+        <canvas ref={canvasRef} className="block h-64 w-full" role="img"
+          aria-label="Live telemetry trace: loop latency, voltage, temperature"
+          onPointerMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            const frames = useTelemetryStore.getState().frames;
+            if (frames.length < 2) return;
+            const endTs = frames[frames.length - 1]!.ts - scrubBack;
+            const target = endTs - windowSec + frac * windowSec;
+            const frame = frames.reduce((a, f) => (Math.abs(f.ts - target) < Math.abs(a.ts - target) ? f : a), frames[0]!);
+            setHover({ frac, frame });
+          }}
+          onPointerLeave={() => setHover(null)} />
+        {hover && (
+          <div className="tnum pointer-events-none absolute top-2 border border-line bg-panel/95 px-2 py-1.5 text-[11px] backdrop-blur-sm"
+            style={{ left: `min(calc(${(hover.frac * 100).toFixed(1)}% + 10px), calc(100% - 150px))` }}>
+            <div className="text-dim">{new Date(hover.frame.ts * 1000).toLocaleTimeString(undefined, { hour12: false })}</div>
+            {SERIES.map((s) => (
+              <div key={s.key}><span className="mr-1.5 inline-block h-2 w-2" style={{ background: `var(${s.colorVar})` }} />
+                {s.label} {hover.frame[s.key].toFixed(s.digits)} {s.unit}</div>
+            ))}
+            {hover.frame.fault && <div className="text-bad">Fault: {hover.frame.fault}</div>}
+          </div>
+        )}
+      </div>
       <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-line px-4 py-2 text-xs">
         {SERIES.map((s) => (
           <span key={s.key} className="tnum">

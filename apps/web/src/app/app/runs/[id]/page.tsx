@@ -1,5 +1,5 @@
 "use client";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
@@ -8,6 +8,7 @@ import { runState, type Run, type RunStep } from "@/lib/types";
 import { duration, fmtDate, shortId } from "@/lib/format";
 import { Chip, Drawer, Empty, ErrorBox, I, Icon, Loading, PageHead, Panel, PanelHead, btn, btnAccent } from "@/components/ui";
 import { StateStepper } from "@/components/Stepper";
+import { useAmbient } from "@/lib/ambient-store";
 
 const TERMINAL = ["PASSED", "QUARANTINED", "ROLLBACK_FAILED", "CANCELLED"];
 function stepPassed(s: RunStep): boolean | null {
@@ -47,7 +48,7 @@ function StepRow({ step, index }: { step: RunStep; index: number }) {
               <div className={`bg-panel px-2 py-2 ${passed === false ? "text-bad" : ""}`}>
                 <div className="text-[10px] text-dim">Actual</div>{String(actual ?? "—")}</div>
               <div className="bg-panel px-2 py-2"><div className="text-[10px] text-dim">Verdict</div>
-                {passed == null ? "—" : passed ? "PASS" : "FAIL"}</div>
+                {passed == null ? "—" : passed ? "Pass" : "Fail"}</div>
             </div>
           ) : null}
           {step.detail != null && (
@@ -93,6 +94,12 @@ export default function RunInspector({ params }: { params: Promise<{ id: string 
   const transitions = [...(r.transitions ?? [])].sort((a, b) => a.at.localeCompare(b.at));
   const steps = r.steps ?? [];
   const failed = steps.filter((s) => stepPassed(s) === false).length;
+  const setHealth = useAmbient((s) => s.setHealth);
+  useEffect(() => {
+    setHealth(["ROLLBACK_INITIATED", "FAULT_DETECTED", "VERIFYING_KNOWN_GOOD"].includes(state)
+      ? "rollback" : ["QUARANTINED", "ROLLBACK_FAILED"].includes(state) ? "warning" : "nominal");
+    return () => setHealth("nominal");
+  }, [state, setHealth]);
 
   return (
     <>
@@ -113,7 +120,7 @@ export default function RunInspector({ params }: { params: Promise<{ id: string 
       <Panel className="mb-5">
         <PanelHead title="State machine" />
         <div className="px-4 py-4">
-          <StateStepper current={state} visited={transitions.map((t) => t.to_state)} />
+          <StateStepper current={state} visited={transitions.map((t) => t.to_state)} transitions={transitions} />
         </div>
       </Panel>
 

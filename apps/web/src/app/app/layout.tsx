@@ -2,7 +2,7 @@
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/lib/auth-store";
 import { I, Icon } from "@/components/ui";
 import { ThemeToggle } from "@/components/Providers";
@@ -22,6 +22,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { hydrated, accessToken, user, org, clear } = useAuth();
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (hydrated && !accessToken) router.replace("/login");
@@ -34,10 +35,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   }
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 hidden h-screen w-52 shrink-0 flex-col border-r border-line bg-panel md:flex">
+      <aside className="sticky top-0 hidden h-screen w-52 shrink-0 flex-col border-r border-line bg-panel/90 backdrop-blur-md md:flex">
         <div className="border-b border-line px-4 py-4">
           <div className="font-mono font-semibold tracking-tight">
-            BENCH<span className="text-accent">FORGE</span> <span className="text-dim">HIL</span>
+            Bench<span className="text-accent">Forge</span> <span className="text-dim">HIL</span>
           </div>
           <div className="mt-0.5 truncate text-xs text-dim">{org?.name ?? "—"} · {org?.slug}</div>
         </div>
@@ -64,21 +65,32 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <div className="mt-2 flex gap-2">
             <ThemeToggle />
             <button className="border border-line px-2 py-1 text-xs text-dim hover:text-ink"
-              onClick={() => { clear(); router.replace("/login"); }}>SIGN OUT</button>
+              onClick={() => { clear(); router.replace("/login"); }}>Sign out</button>
           </div>
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-40 flex items-center gap-1 overflow-x-auto border-b border-line bg-panel px-3 py-2 md:hidden">
+        <header className="sticky top-0 z-40 flex items-center gap-1 overflow-x-auto border-b border-line bg-panel/90 px-3 py-2 backdrop-blur-md md:hidden">
           <span className="mr-2 font-mono text-sm font-semibold">BF<span className="text-accent">.</span></span>
           {NAV.map((n) => {
             const active = n.exact ? pathname === n.href : pathname.startsWith(n.href);
             return <Link key={n.href} href={n.href}
-              className={`whitespace-nowrap px-2 py-1 text-xs ${active ? "bg-panel2 text-ink" : "text-dim"}`}>{n.label}</Link>;
+              className={`relative whitespace-nowrap px-2 py-1 text-xs ${active ? "text-ink" : "text-dim"}`}>
+              {active && <motion.span layoutId="nav-bg-mobile" className="absolute inset-0 bg-panel2"
+                transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+              <span className="relative">{n.label}</span></Link>;
           })}
           <span className="ml-auto"><ThemeToggle /></span>
         </header>
-        <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">{children}</main>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.main key={pathname} className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.995 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.998 }}
+            transition={{ duration: reduced ? 0.01 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
+            {children}
+          </motion.main>
+        </AnimatePresence>
       </div>
     </div>
   );

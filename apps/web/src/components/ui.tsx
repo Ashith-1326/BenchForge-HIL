@@ -1,6 +1,6 @@
 "use client";
-import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from "framer-motion";
 
 export const Icon = ({ d, size = 15 }: { d: string; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -38,7 +38,7 @@ export function PageHead({ title, sub, right }: { title: string; sub?: ReactNode
   );
 }
 export const Panel = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <section className={`border border-line bg-panel ${className}`}>{children}</section>
+  <section className={`border border-line bg-panel/90 backdrop-blur-sm ${className}`}>{children}</section>
 );
 export const PanelHead = ({ title, right }: { title: string; right?: ReactNode }) => (
   <header className="flex items-center justify-between border-b border-line px-4 py-2.5">
@@ -46,7 +46,7 @@ export const PanelHead = ({ title, right }: { title: string; right?: ReactNode }
   </header>
 );
 export const btn = "inline-flex items-center gap-1.5 border border-line bg-panel2 px-3 py-1.5 text-sm hover:border-accent disabled:opacity-40 disabled:pointer-events-none";
-export const btnAccent = "inline-flex items-center gap-1.5 border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none";
+export const btnAccent = "inline-flex items-center gap-1.5 border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-[var(--on-accent)] hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none";
 export const input = "w-full border border-line bg-bg px-2.5 py-1.5 text-sm placeholder:text-dim";
 export const label = "block text-xs font-medium text-dim mb-1";
 
@@ -63,14 +63,26 @@ export function Chip({ value }: { value: string }) {
   const live = value === "online" || value === "busy";
   return (
     <span className={`inline-flex items-center gap-1.5 border px-1.5 py-px font-mono text-[11px] ${tone}`}>
-      <span className={`h-1.5 w-1.5 rounded-full bg-current ${live ? "animate-pulse" : ""}`} />
+      <span className="relative flex h-1.5 w-1.5"><span className="h-1.5 w-1.5 rounded-full bg-current" />{live && <span className="absolute inset-0 animate-ping rounded-full bg-current opacity-60" />}</span>
       {value.replaceAll("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())}
     </span>
   );
 }
-export function Stat({ k, v, hint }: { k: string; v: ReactNode; hint?: string }) {
+/** Spring counter; snaps instantly under prefers-reduced-motion. */
+export function AnimatedNumber({ value, format = (n: number) => String(Math.round(n)) }:
+  { value: number; format?: (n: number) => string }) {
+  const reduced = useReducedMotion();
+  const spring = useSpring(0, { stiffness: 90, damping: 20, mass: 0.6 });
+  const text = useTransform(spring, (n) => format(n));
+  const [shown, setShown] = useState(() => format(0));
+  useEffect(() => { if (reduced) { setShown(format(value)); return; } spring.set(value); },
+    [value, reduced, spring]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => text.on("change", setShown), [text]);
+  return <span>{shown}</span>;
+}
+export function Stat({ k, v, hint, className = "" }: { k: string; v: ReactNode; hint?: string; className?: string }) {
   return (
-    <div className="border border-line bg-panel px-4 py-3">
+    <div className={`border border-line bg-panel/90 px-4 py-3 backdrop-blur-sm ${className}`}>
       <div className="text-xs font-medium text-dim">{k}</div>
       <div className="tnum mt-1 text-2xl leading-none">{v}</div>
       {hint && <div className="mt-1 text-xs text-dim">{hint}</div>}
@@ -103,17 +115,35 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
             <th key={h} className="px-4 py-2 text-xs font-medium text-dim">{h}</th>
           ))}
         </tr></thead>
-        <tbody className="[&_td]:px-4 [&_td]:py-2 [&_tr]:border-b [&_tr]:border-line/60 [&_tr:last-child]:border-0">
+        <motion.tbody className="[&_td]:px-4 [&_td]:py-2 [&_tr]:border-b [&_tr]:border-line/60 [&_tr:last-child]:border-0"
+          initial="hidden" whileInView="show" viewport={{ once: true }}
+          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.03 } } }}>
           {children}
-        </tbody>
+        </motion.tbody>
       </table>
     </div>
   );
 }
+export const rowVariants = { hidden: { opacity: 0, y: 4 }, show: { opacity: 1, y: 0, transition: { duration: 0.2 } } };
 export function CopyBtn({ text, label: lbl = "Copy" }: { text: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   return (
-    <button className={btn} onClick={() => void navigator.clipboard.writeText(text)}>
-      <Icon d={I.copy} size={13} /> {lbl}
+    <button className={btn} aria-live="polite" onClick={() => {
+      void navigator.clipboard.writeText(text);
+      setCopied(true);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1600);
+    }}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span key={copied ? "check" : "copy"} className="inline-flex"
+          initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }}
+          transition={{ duration: 0.14 }}>
+          <Icon d={copied ? I.check : I.copy} size={13} />
+        </motion.span>
+      </AnimatePresence>
+      {copied ? "Copied" : lbl}
     </button>
   );
 }
@@ -127,8 +157,11 @@ export function Drawer({ open, children }: { open: boolean; children: ReactNode 
 }
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={onClose}>
+      <motion.div initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 6, scale: 0.99 }}
+        transition={{ type: "spring", stiffness: 420, damping: 32 }}
         className="w-full max-w-md border border-line bg-panel" onClick={(e) => e.stopPropagation()}>
         <header className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 className="font-semibold">{title}</h2>
@@ -136,6 +169,6 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         </header>
         <div className="px-4 py-4">{children}</div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

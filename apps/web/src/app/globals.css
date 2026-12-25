@@ -5,26 +5,43 @@
   --color-bg: var(--bg); --color-panel: var(--panel); --color-panel2: var(--panel2);
   --color-line: var(--line); --color-ink: var(--ink); --color-dim: var(--dim);
   --color-accent: var(--accent); --color-ok: var(--ok); --color-bad: var(--bad); --color-warn: var(--warn);
+  --color-stream: var(--stream);
   --font-sans: ui-sans-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
+/* Light: warm-neutral paper, same semantic accents darkened for contrast. */
 :root {
-  --bg: #f2f3f0; --panel: #fbfbfa; --panel2: #e9ebe7; --line: #d4d8d1;
-  --ink: #171b18; --dim: #5d665f; --accent: #c2410c; --ok: #15803d; --bad: #b91c1c; --warn: #b45309;
+  --bg: #f4f4f2; --panel: #fcfcfb; --panel2: #ebebe8; --line: #dcdcd6;
+  --ink: #18181b; --dim: #5f5f66; --accent: #0e7490; --stream: #0891b2;
+  --ok: #047857; --bad: #b91c1c; --warn: #b45309;
+  --on-accent: #ffffff; --grid: rgba(24, 24, 27, 0.07);
 }
+/* Dark: obsidian surfaces, hairline borders, one cyan accent + semantics. */
 .dark {
-  --bg: #0a0d0f; --panel: #10151a; --panel2: #161d24; --line: #232d36;
-  --ink: #dde5ea; --dim: #8494a1; --accent: #ff7a29; --ok: #34d399; --bad: #f87171; --warn: #fbbf24;
+  --bg: #09090b; --panel: #101013; --panel2: #18181b; --line: #27272a;
+  --ink: #e4e4e7; --dim: #a1a1aa; --accent: #06b6d4; --stream: #06b6d4;
+  --ok: #10b981; --bad: #ef4444; --warn: #f59e0b;
+  --on-accent: #04222b; --grid: rgba(228, 228, 231, 0.055);
 }
 html { color-scheme: light; } html.dark { color-scheme: dark; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
 .tnum { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
-::selection { background: var(--accent); color: #fff; }
+::selection { background: var(--accent); color: var(--on-accent); }
 input, select, textarea { outline: none; }
 input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid var(--bg); border-radius: 6px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Ambient motion: transform/opacity only. */
+@keyframes ambient-scan { from { transform: translateY(-2px); } to { transform: translateY(100vh); } }
+.ambient-scanline { opacity: 0.5; animation: ambient-scan 16s linear infinite; will-change: transform; }
+@keyframes ambient-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.ambient-breathe { animation: ambient-breathe 9s ease-in-out infinite; will-change: opacity; }
+@keyframes ambient-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.ambient-pulse { animation: ambient-pulse 2.4s ease-in-out infinite; will-change: opacity; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .ambient-scanline, .ambient-breathe, .ambient-pulse { animation: none !important; }
 }
