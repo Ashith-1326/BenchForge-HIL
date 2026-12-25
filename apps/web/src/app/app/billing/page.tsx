@@ -74,7 +74,7 @@ export default function BillingPage() {
         {sub.isLoading ? <Loading what="subscription" />
           : sub.error ? <ErrorBox error={sub.error} retry={() => void sub.refetch()} />
           : <div className="flex flex-wrap items-center gap-4 px-4 py-3 text-sm">
-              <span className="font-mono text-lg font-bold uppercase">{currentPlan}</span>
+              <span className="font-mono text-lg font-semibold">{currentPlan}</span>
               <Chip value={String(sub.data?.status ?? "active")} />
               {sub.data?.current_period_end && (
                 <span className="tnum text-dim">renews {fmtDate(sub.data.current_period_end)}</span>
@@ -89,7 +89,7 @@ export default function BillingPage() {
             <div key={p.id} className={`bg-panel px-5 py-4 ${current ? "shadow-[inset_0_0_0_1px_var(--accent)]" : ""}`}>
               <div className="flex items-baseline justify-between">
                 <h3 className="font-semibold">{p.name}</h3>
-                {current && <span className="tnum text-xs font-bold text-accent">CURRENT</span>}
+                {current && <span className="tnum text-xs font-semibold text-accent">Current</span>}
               </div>
               <div className="tnum mt-2 text-3xl">{p.price}<span className="text-sm text-dim">/mo</span></div>
               <p className="mt-2 min-h-10 text-sm text-dim">{p.blurb}</p>

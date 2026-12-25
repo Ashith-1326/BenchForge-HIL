@@ -42,13 +42,13 @@ export const Panel = ({ children, className = "" }: { children: ReactNode; class
 );
 export const PanelHead = ({ title, right }: { title: string; right?: ReactNode }) => (
   <header className="flex items-center justify-between border-b border-line px-4 py-2.5">
-    <h2 className="text-[11px] font-semibold tracking-[0.14em] text-dim uppercase">{title}</h2>{right}
+    <h2 className="text-xs font-medium text-dim">{title}</h2>{right}
   </header>
 );
 export const btn = "inline-flex items-center gap-1.5 border border-line bg-panel2 px-3 py-1.5 text-sm hover:border-accent disabled:opacity-40 disabled:pointer-events-none";
 export const btnAccent = "inline-flex items-center gap-1.5 border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none";
 export const input = "w-full border border-line bg-bg px-2.5 py-1.5 text-sm placeholder:text-dim";
-export const label = "block text-[11px] font-semibold tracking-[0.12em] text-dim uppercase mb-1";
+export const label = "block text-xs font-medium text-dim mb-1";
 
 const TONES: Record<string, string> = {
   online: "text-ok border-ok/50", PASSED: "text-ok border-ok/50", active: "text-ok border-ok/50",
@@ -62,16 +62,16 @@ export function Chip({ value }: { value: string }) {
   const tone = TONES[value] ?? "text-accent border-accent/50";
   const live = value === "online" || value === "busy";
   return (
-    <span className={`inline-flex items-center gap-1.5 border px-1.5 py-px font-mono text-[11px] tracking-wide uppercase ${tone}`}>
+    <span className={`inline-flex items-center gap-1.5 border px-1.5 py-px font-mono text-[11px] ${tone}`}>
       <span className={`h-1.5 w-1.5 rounded-full bg-current ${live ? "animate-pulse" : ""}`} />
-      {value.replaceAll("_", " ")}
+      {value.replaceAll("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())}
     </span>
   );
 }
 export function Stat({ k, v, hint }: { k: string; v: ReactNode; hint?: string }) {
   return (
     <div className="border border-line bg-panel px-4 py-3">
-      <div className="text-[11px] font-semibold tracking-[0.14em] text-dim uppercase">{k}</div>
+      <div className="text-xs font-medium text-dim">{k}</div>
       <div className="tnum mt-1 text-2xl leading-none">{v}</div>
       {hint && <div className="mt-1 text-xs text-dim">{hint}</div>}
     </div>
@@ -79,7 +79,7 @@ export function Stat({ k, v, hint }: { k: string; v: ReactNode; hint?: string })
 }
 export const Loading = ({ what = "data" }: { what?: string }) => (
   <div className="border border-line bg-panel px-4 py-10 text-center text-sm text-dim">
-    <span className="tnum animate-pulse">▮▮▮</span> Loading {what}…
+    Loading {what}…
   </div>
 );
 export function ErrorBox({ error, retry }: { error: unknown; retry?: () => void }) {
@@ -100,7 +100,7 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
       <table className="w-full text-left text-sm">
         <thead><tr className="border-b border-line">
           {head.map((h) => (
-            <th key={h} className="px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-dim uppercase">{h}</th>
+            <th key={h} className="px-4 py-2 text-xs font-medium text-dim">{h}</th>
           ))}
         </tr></thead>
         <tbody className="[&_td]:px-4 [&_td]:py-2 [&_tr]:border-b [&_tr]:border-line/60 [&_tr:last-child]:border-0">

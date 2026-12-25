@@ -29,14 +29,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   if (!hydrated || !accessToken) {
     return <main className="flex min-h-screen items-center justify-center text-sm text-dim">
-      <span className="tnum animate-pulse">AUTHENTICATING ▮</span>
+      <span className="tnum animate-pulse">Signing in…</span>
     </main>;
   }
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-52 shrink-0 flex-col border-r border-line bg-panel md:flex">
         <div className="border-b border-line px-4 py-4">
-          <div className="font-mono font-bold tracking-tight">
+          <div className="font-mono font-semibold tracking-tight">
             BENCH<span className="text-accent">FORGE</span> <span className="text-dim">HIL</span>
           </div>
           <div className="mt-0.5 truncate text-xs text-dim">{org?.name ?? "—"} · {org?.slug}</div>
@@ -70,7 +70,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </aside>
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-40 flex items-center gap-1 overflow-x-auto border-b border-line bg-panel px-3 py-2 md:hidden">
-          <span className="mr-2 font-mono text-sm font-bold">BF<span className="text-accent">.</span></span>
+          <span className="mr-2 font-mono text-sm font-semibold">BF<span className="text-accent">.</span></span>
           {NAV.map((n) => {
             const active = n.exact ? pathname === n.href : pathname.startsWith(n.href);
             return <Link key={n.href} href={n.href}

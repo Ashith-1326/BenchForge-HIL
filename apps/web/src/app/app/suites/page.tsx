@@ -132,7 +132,7 @@ export default function SuitesPage() {
                     <option value="">— none —</option>
                     {(projects.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select></div>
-                <div className="mb-2 text-[11px] font-semibold tracking-[0.12em] text-dim uppercase">
+                <div className="mb-2 text-[11px] font-semibold text-dim">
                   SLA gates <span className="normal-case">(override YAML sla)</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3">

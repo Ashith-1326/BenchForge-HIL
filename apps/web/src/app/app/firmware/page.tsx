@@ -75,7 +75,7 @@ export default function FirmwarePage() {
                   <tr key={f.id} className="hover:bg-panel2">
                     <td className="tnum font-medium">v{f.version}
                       <span className="ml-2 text-xs text-dim">{shortId(f.id)}</span></td>
-                    <td><span className="inline-block border border-line px-2 py-px font-mono text-xs font-bold">SLOT {f.slot}</span></td>
+                    <td><span className="inline-block border border-line px-2 py-px font-mono text-xs font-semibold">Slot {f.slot}</span></td>
                     <td className="text-dim">{projectName(f.project_id)}</td>
                     <td className="tnum max-w-40 truncate text-xs text-dim" title={f.sha256 ?? ""}>{f.sha256 ?? "—"}</td>
                     <td className="text-xs text-dim">

@@ -10,6 +10,6 @@ export default function Home() {
     if (hydrated) router.replace(accessToken ? "/app" : "/login");
   }, [hydrated, accessToken, router]);
   return <main className="flex min-h-screen items-center justify-center text-sm text-dim">
-    <span className="tnum animate-pulse">BENCHFORGE ▮</span>
+    <span className="tnum animate-pulse">BenchForge</span>
   </main>;
 }

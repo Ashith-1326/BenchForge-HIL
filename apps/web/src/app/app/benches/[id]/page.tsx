@@ -123,9 +123,9 @@ export default function BenchConsole({ params }: { params: Promise<{ id: string 
               return (
                 <div key={slot} className={`bg-panel px-4 py-3 ${isActive ? "shadow-[inset_0_0_0_1px_var(--accent)]" : ""}`}>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-lg font-bold">SLOT {slot}</span>
-                    {isActive && <span className="tnum text-xs font-bold text-accent">ACTIVE</span>}
-                    {!isActive && isGood && <span className="tnum text-xs font-bold text-ok">KNOWN-GOOD</span>}
+                    <span className="font-mono text-lg font-semibold">Slot {slot}</span>
+                    {isActive && <span className="tnum text-xs font-semibold text-accent">Active</span>}
+                    {!isActive && isGood && <span className="tnum text-xs font-semibold text-ok">Known-good</span>}
                   </div>
                   {fw ? <>
                     <div className="tnum mt-1 text-sm">v{fw.version}</div>

@@ -29,7 +29,7 @@ function StepRow({ step, index }: { step: RunStep; index: number }) {
           <Icon d={passed === false ? I.x : I.check} size={14} />
         </span>
         <span className="min-w-0 flex-1 truncate text-sm font-medium">{step.name}</span>
-        {step.type && <span className="font-mono text-[11px] text-dim uppercase">{step.type}</span>}
+        {step.type && <span className="font-mono text-[11px] text-dim">{step.type}</span>}
         {step.metric && (
           <span className="tnum hidden text-xs text-dim sm:block">
             {step.metric} {step.op ?? ""} {String(expected ?? "—")}
@@ -42,11 +42,11 @@ function StepRow({ step, index }: { step: RunStep; index: number }) {
         <div className="bg-bg px-4 py-3 pl-14">
           {step.metric ? (
             <div className="tnum grid max-w-lg grid-cols-3 gap-px border border-line bg-line text-center text-sm">
-              <div className="bg-panel px-2 py-2"><div className="text-[10px] tracking-widest text-dim uppercase">Expected</div>
+              <div className="bg-panel px-2 py-2"><div className="text-[10px] text-dim">Expected</div>
                 {step.op ?? ""} {String(expected ?? "—")}</div>
               <div className={`bg-panel px-2 py-2 ${passed === false ? "text-bad" : ""}`}>
-                <div className="text-[10px] tracking-widest text-dim uppercase">Actual</div>{String(actual ?? "—")}</div>
-              <div className="bg-panel px-2 py-2"><div className="text-[10px] tracking-widest text-dim uppercase">Verdict</div>
+                <div className="text-[10px] text-dim">Actual</div>{String(actual ?? "—")}</div>
+              <div className="bg-panel px-2 py-2"><div className="text-[10px] text-dim">Verdict</div>
                 {passed == null ? "—" : passed ? "PASS" : "FAIL"}</div>
             </div>
           ) : null}
@@ -141,7 +141,7 @@ export default function RunInspector({ params }: { params: Promise<{ id: string 
                       <span className={`absolute top-1 -left-[5px] h-2.5 w-2.5 rounded-full border-2 border-bg ${
                         t.to_state === "PASSED" ? "bg-ok" : ["QUARANTINED", "FAULT_DETECTED", "ROLLBACK_FAILED"].includes(t.to_state)
                           ? "bg-bad" : "bg-accent"}`} />
-                      <div className="font-mono text-xs font-semibold tracking-wide">
+                      <div className="font-mono text-xs font-semibold">
                         {t.from_state ? `${t.from_state} → ` : ""}{t.to_state}
                       </div>
                       <div className="tnum mt-0.5 text-xs text-dim">

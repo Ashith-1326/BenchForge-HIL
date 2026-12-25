@@ -210,3 +210,5 @@ Design notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Single-region, single-writer assumptions.** Redis pub/sub fans telemetry
   out within one deployment; there is no cross-region bench federation or
   offline agent queue beyond the resume endpoint (`GET /agent/runs/{id}/state`).
+
+Design pass follows the [unslop](https://github.com/heydamir/unslop) method (CC BY 4.0): matte surfaces, hairline borders, one accent, sentence-case labels, no gradients or glows.

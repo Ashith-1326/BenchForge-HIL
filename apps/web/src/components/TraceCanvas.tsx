@@ -96,12 +96,12 @@ export function TraceCanvas() {
     <div>
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
         <button className={btn} onClick={() => setPaused((p) => !p)}>{paused ? "▶ Resume" : "❚❚ Pause"}</button>
-        <span className="ml-2 text-[11px] tracking-widest text-dim uppercase">Window</span>
+        <span className="ml-2 text-[11px] text-dim">Window</span>
         {[10, 30, 60, 120].map((w) => (
           <button key={w} onClick={() => setWindowSec(w)}
             className={`${btn} tnum ${windowSec === w ? "border-accent text-accent" : ""}`}>{w}s</button>
         ))}
-        <span className="ml-2 text-[11px] tracking-widest text-dim uppercase">Scrub</span>
+        <span className="ml-2 text-[11px] text-dim">Scrub</span>
         <input type="range" min={0} max={maxScrub} step={1} value={scrubBack} aria-label="Scrub back in seconds"
           className="w-36 accent-[var(--accent)]"
           onChange={(e) => setScrubBack(Number(e.target.value))} />
@@ -121,7 +121,7 @@ export function TraceCanvas() {
         <span className="tnum text-dim">bus err {latest ? latest.bus_error_rate.toFixed(4) : "—"}</span>
         <span className="tnum text-dim">watchdog {latest ? `${Math.round(latest.watchdog_age_ms)}ms` : "—"}</span>
         <span className="tnum text-dim">current {latest ? `${latest.current_a.toFixed(2)}A` : "—"}</span>
-        {latest?.fault && <span className="tnum font-bold text-bad">FAULT: {latest.fault}</span>}
+        {latest?.fault && <span className="tnum font-semibold text-bad">Fault: {latest.fault}</span>}
       </div>
     </div>
   );

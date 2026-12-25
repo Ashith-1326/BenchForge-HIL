@@ -36,8 +36,8 @@ export function StateStepper({ current, visited }: { current: string; visited?: 
                     : done ? "border-accent bg-bg" : "border-line bg-bg"}`}
                   animate={active ? { scale: [1, 1.25, 1] } : { scale: 1 }}
                   transition={active ? { repeat: Infinity, duration: 1.6 } : { duration: 0.2 }} />
-                <span className={`mt-1.5 font-mono text-[9px] leading-tight tracking-wide uppercase ${
-                  active ? "font-bold text-ink" : done ? "text-dim" : "text-dim/50"}`}>
+                <span className={`mt-1.5 font-mono text-[9px] leading-tight ${
+                  active ? "font-semibold text-ink" : done ? "text-dim" : "text-dim/50"}`}>
                   {s.replaceAll("_", " ")}
                 </span>
               </div>

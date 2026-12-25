@@ -35,7 +35,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <div className="font-mono text-lg font-bold tracking-tight">
+            <div className="font-mono text-lg font-semibold tracking-tight">
               BENCH<span className="text-accent">FORGE</span> <span className="text-dim">HIL</span>
             </div>
             <p className="mt-1 text-sm text-dim">
