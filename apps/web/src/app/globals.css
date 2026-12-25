@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-bg: var(--bg); --color-panel: var(--panel); --color-panel2: var(--panel2);
+  --color-line: var(--line); --color-ink: var(--ink); --color-dim: var(--dim);
+  --color-accent: var(--accent); --color-ok: var(--ok); --color-bad: var(--bad); --color-warn: var(--warn);
+  --font-sans: ui-sans-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+:root {
+  --bg: #f2f3f0; --panel: #fbfbfa; --panel2: #e9ebe7; --line: #d4d8d1;
+  --ink: #171b18; --dim: #5d665f; --accent: #c2410c; --ok: #15803d; --bad: #b91c1c; --warn: #b45309;
+}
+.dark {
+  --bg: #0a0d0f; --panel: #10151a; --panel2: #161d24; --line: #232d36;
+  --ink: #dde5ea; --dim: #8494a1; --accent: #ff7a29; --ok: #34d399; --bad: #f87171; --warn: #fbbf24;
+}
+html { color-scheme: light; } html.dark { color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
+.tnum { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+::selection { background: var(--accent); color: #fff; }
+input, select, textarea { outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid var(--bg); border-radius: 6px; }
