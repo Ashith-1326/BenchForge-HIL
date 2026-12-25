@@ -1,0 +1,151 @@
+# BenchForge HIL — local development stack
+#
+#   docker compose up --build            # api + worker + web + db + redis
+#   docker compose --profile demo up     # + virtual demo bench agent
+#
+# Web:  http://localhost:3000
+# API:  http://localhost:8000/healthz   (docs at /docs if enabled)
+#
+# All secrets below are LOCAL-ONLY defaults. Override via a root .env file
+# (see .env.example); never reuse these values in production.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-benchforge}
+      POSTGRES_USER: ${POSTGRES_USER:-benchforge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-benchforge-local-only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - benchforge-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-benchforge} -d ${POSTGRES_DB:-benchforge}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - benchforge-redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    # Migrate, seed demo data (idempotent; safe to re-run), then serve.
+    # If the seed entrypoint is absent in your build, drop `python -m
+    # app.seed` — migrations alone are enough to boot.
+    command: >
+      sh -c "alembic upgrade head &&
+             (python -m app.seed || echo 'seed skipped') &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      PORT: "8000"
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-benchforge}:${POSTGRES_PASSWORD:-benchforge-local-only}@db:5432/${POSTGRES_DB:-benchforge}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-local-dev-jwt-secret-change-me}
+      JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-30}
+      AGENT_REGISTRATION_TOKEN: ${AGENT_REGISTRATION_TOKEN:-local-agent-token}
+      # Empty => API generates an ephemeral Ed25519 dev key + logs a warning.
+      BUNDLE_SIGNING_PRIVATE_KEY: ${BUNDLE_SIGNING_PRIVATE_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_ID: ${STRIPE_PRICE_ID:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      GITLAB_WEBHOOK_SECRET: ${GITLAB_WEBHOOK_SECRET:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/healthz', timeout=3).status==200 else 1)\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  worker:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    command: python -m app.worker
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-benchforge}:${POSTGRES_PASSWORD:-benchforge-local-only}@db:5432/${POSTGRES_DB:-benchforge}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-local-dev-jwt-secret-change-me}
+      AGENT_REGISTRATION_TOKEN: ${AGENT_REGISTRATION_TOKEN:-local-agent-token}
+      BUNDLE_SIGNING_PRIVATE_KEY: ${BUNDLE_SIGNING_PRIVATE_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_ID: ${STRIPE_PRICE_ID:-}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        # Inlined into the browser bundle at build time (Next.js).
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    environment:
+      PORT: "3000"
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  # Virtual bench: claims runs, streams 20 Hz telemetry, honours fault
+  # injection, rolls back to last-known-good. No hardware required.
+  agent-demo:
+    profiles: ["demo"]
+    build:
+      context: ./apps/agent
+      dockerfile: Dockerfile
+    environment:
+      API_URL: http://api:8000
+      AGENT_REGISTRATION_TOKEN: ${AGENT_REGISTRATION_TOKEN:-local-agent-token}
+      AGENT_DEMO_MODE: "true"
+      ADAPTER: virtual
+      BENCH_NAME: ${BENCH_NAME:-demo-bench-01}
+      ORG_SLUG: ${ORG_SLUG:-demo}
+      TELEMETRY_HZ: ${TELEMETRY_HZ:-20}
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  benchforge-pgdata:
+  benchforge-redisdata:

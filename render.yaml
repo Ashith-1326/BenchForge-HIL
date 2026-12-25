@@ -1,0 +1,206 @@
+# BenchForge HIL — Render Blueprint
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Deploy: Render Dashboard -> New -> Blueprint -> select this repo.
+# Render reads this file and provisions every service below.
+#
+# ── Free-tier reality check (read before clicking Apply) ──────────────────
+# * Web services (benchforge-web, benchforge-api) CAN run on the free plan,
+#   but they spin down after ~15 min idle and cold-start in ~50s. Fine for a
+#   demo / portfolio link, not for a bench that must claim runs promptly.
+# * Background workers (benchforge-worker, benchforge-agent-demo) have NO
+#   free plan on Render — the cheapest worker plan is paid ("starter").
+#   If you want a $0 demo, delete/comment the two worker services: the API
+#   still serves runs, and you run the agent on your own bench machine
+#   (see docs/DEPLOY_RENDER.md). Without benchforge-worker, queued/async
+#   jobs (bundle generation, webhook follow-ups, scheduled sweeps) will not
+#   be processed until a worker exists.
+# * Render Postgres free plan: 1 GB, expires after 30 days, no backups.
+#   Upgrade to a paid plan before storing anything you care about.
+# * Render Key Value (Redis-compatible): free plan exists (25 MB, no
+#   persistence). Telemetry pub/sub + command channels work on it; anything
+#   that must survive a restart belongs in Postgres, not Redis.
+# * preDeployCommand runs ONLY on paid web/worker plans. That is why the
+#   API start command ALSO runs `alembic upgrade head` before uvicorn:
+#   migrations are idempotent, so free tier boots correctly and paid tier
+#   gets the safer pre-deploy migration + a no-op at start.
+# ──────────────────────────────────────────────────────────────────────────
+
+databases:
+  - name: benchforge-db
+    plan: free            # PAID REQUIRED for persistence beyond 30 days / backups
+    databaseName: benchforge
+    user: benchforge
+    region: oregon        # keep every service in the same region
+
+services:
+  # ── Redis (Render Key Value) ────────────────────────────────────────────
+  - type: redis
+    name: benchforge-redis
+    plan: free            # 25 MB, no persistence; paid for HA / persistence
+    region: oregon
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []       # internal-only; only same-account services connect
+
+  # ── API (FastAPI) ───────────────────────────────────────────────────────
+  - type: web
+    name: benchforge-api
+    runtime: docker
+    plan: free            # spins down when idle; paid ("starter") to stay warm
+    region: oregon
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /healthz
+    # Paid plans only — see header note. Free tier relies on the start
+    # command below running the same migration before uvicorn binds.
+    preDeployCommand: alembic upgrade head
+    # Start command: migrate (idempotent), then serve. `$PORT` is injected
+    # by Render; never hard-code 8000 here.
+    dockerCommand: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
+    envVars:
+      - key: PORT
+        value: "10000"    # Render injects PORT anyway; explicit for clarity
+      - key: DATABASE_URL
+        fromDatabase:
+          name: benchforge-db
+          property: connectionString
+        # NOTE: Render hands out postgresql://… — the API must normalise it
+        # to postgresql+asyncpg://… at startup (see CONTRACTS.md). If your
+        # build does not, override DATABASE_URL manually in the dashboard.
+      - key: REDIS_URL
+        fromService:
+          name: benchforge-redis
+          type: redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true        # Render generates a strong random value
+      - key: JWT_ACCESS_MINUTES
+        value: "30"
+      - key: AGENT_REGISTRATION_TOKEN
+        generateValue: true        # copy from dashboard into bench agents
+      - key: BUNDLE_SIGNING_PRIVATE_KEY
+        sync: false                # base64 Ed25519 32-byte seed; set manually.
+                                   # If unset the API generates an ephemeral
+                                   # dev key + logs a warning — bundles then
+                                   # won't verify across restarts. Set it.
+      - key: STRIPE_SECRET_KEY
+        sync: false                # unset => billing endpoints return 503
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false                # from Stripe webhook endpoint (docs/DEPLOY_RENDER.md)
+      - key: STRIPE_PRICE_ID
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
+      - key: GITLAB_WEBHOOK_SECRET
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: SLACK_WEBHOOK_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false                # e.g. https://benchforge-web.onrender.com
+      - key: RENDER_EXTERNAL_URL
+        fromService:
+          name: benchforge-api
+          type: web
+          property: url
+
+  # ── Background worker (same image as API) ───────────────────────────────
+  # PAID REQUIRED: Render has no free worker plan. Delete this service for
+  # a $0 demo and accept that async jobs are not processed (see header).
+  - type: worker
+    name: benchforge-worker
+    runtime: docker
+    plan: starter         # cheapest paid plan; workers cannot be free
+    region: oregon
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    dockerCommand: python -m app.worker
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: benchforge-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: benchforge-redis
+          type: redis
+          property: connectionString
+      - key: JWT_SECRET
+        fromService:
+          name: benchforge-api
+          type: web
+          envVarKey: JWT_SECRET
+      - key: AGENT_REGISTRATION_TOKEN
+        fromService:
+          name: benchforge-api
+          type: web
+          envVarKey: AGENT_REGISTRATION_TOKEN
+      - key: BUNDLE_SIGNING_PRIVATE_KEY
+        sync: false                # MUST match benchforge-api's value
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_ID
+        sync: false
+      - key: SLACK_WEBHOOK_URL
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+
+  # ── Web (Next.js) ───────────────────────────────────────────────────────
+  - type: web
+    name: benchforge-web
+    runtime: docker
+    plan: free            # spins down when idle; paid to stay warm
+    region: oregon
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: ./apps/web
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "10000"
+      # NEXT_PUBLIC_* is inlined at build time in Next.js. Render passes
+      # service env vars as Docker build args only if the Dockerfile
+      # declares `ARG NEXT_PUBLIC_API_URL` — apps/web/Dockerfile must do
+      # that, otherwise the browser bundle falls back to localhost:8000.
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          name: benchforge-api
+          type: web
+          property: url
+
+  # ── Demo bench agent (virtual adapter, no hardware) ─────────────────────
+  # PAID REQUIRED (worker). This is the always-on simulated bench that makes
+  # the hosted demo actually execute runs end-to-end. For a $0 demo, delete
+  # it and run `apps/agent` locally against the deployed API instead.
+  - type: worker
+    name: benchforge-agent-demo
+    runtime: docker
+    plan: starter
+    region: oregon
+    dockerfilePath: ./apps/agent/Dockerfile
+    dockerContext: ./apps/agent
+    envVars:
+      - key: API_URL
+        fromService:
+          name: benchforge-api
+          type: web
+          property: url
+      - key: AGENT_REGISTRATION_TOKEN
+        fromService:
+          name: benchforge-api
+          type: web
+          envVarKey: AGENT_REGISTRATION_TOKEN
+      - key: AGENT_DEMO_MODE
+        value: "true"
+      - key: ADAPTER
+        value: virtual
+      - key: BENCH_NAME
+        value: demo-bench-01
+      - key: ORG_SLUG
+        sync: false       # slug of the org the demo bench registers into;
+                          # create that org in the UI first, then set this
+      - key: TELEMETRY_HZ
+        value: "20"
