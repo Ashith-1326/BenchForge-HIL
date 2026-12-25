@@ -9,7 +9,14 @@ export default function Home() {
   useEffect(() => {
     if (hydrated) router.replace(accessToken ? "/app" : "/login");
   }, [hydrated, accessToken, router]);
-  return <main className="flex min-h-screen items-center justify-center text-sm text-dim">
-    <span className="tnum animate-pulse">BenchForge</span>
-  </main>;
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-bg p-4">
+      <div className="border border-line bg-panel px-5 py-4 text-center">
+        <div className="font-mono text-sm font-semibold tracking-tight text-ink">
+          BenchForge <span className="font-normal text-muted">HIL</span>
+        </div>
+        <p className="mt-1 text-xs text-dim">Redirecting…</p>
+      </div>
+    </main>
+  );
 }

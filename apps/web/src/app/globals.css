@@ -4,44 +4,66 @@
 @theme inline {
   --color-bg: var(--bg); --color-panel: var(--panel); --color-panel2: var(--panel2);
   --color-line: var(--line); --color-ink: var(--ink); --color-dim: var(--dim);
+  --color-muted: var(--muted);
   --color-accent: var(--accent); --color-ok: var(--ok); --color-bad: var(--bad); --color-warn: var(--warn);
   --color-stream: var(--stream);
-  --font-sans: ui-sans-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-sans: var(--font-inter), ui-sans-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
-/* Light: warm-neutral paper, same semantic accents darkened for contrast. */
+
+/* Light: cool-neutral paper, semantic accents darkened for contrast. */
 :root {
-  --bg: #f4f4f2; --panel: #fcfcfb; --panel2: #ebebe8; --line: #dcdcd6;
-  --ink: #18181b; --dim: #5f5f66; --accent: #0e7490; --stream: #0891b2;
-  --ok: #047857; --bad: #b91c1c; --warn: #b45309;
-  --on-accent: #ffffff; --grid: rgba(24, 24, 27, 0.07);
+  --bg: #F4F5F7; --panel: #FFFFFF; --panel2: #ECEEF1; --line: #D8DCE2;
+  --ink: #14171C; --dim: #5A6270; --muted: #8A919C;
+  --accent: #0369A1; --stream: #0369A1;
+  --ok: #15803D; --warn: #A16207; --bad: #DC2626;
+  --on-accent: #FFFFFF; --grid: rgba(20, 23, 28, 0.06);
+  /* next/font variables are set on <html> in app/layout.tsx. */
+  --font-sans: var(--font-inter), ui-sans-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --ease-terminal: cubic-bezier(0.19, 1, 0.22, 1);
 }
-/* Dark: obsidian surfaces, hairline borders, one cyan accent + semantics. */
+/* Dark: near-black canvas, hairline rules, one sky accent + semantics. */
 .dark {
-  --bg: #09090b; --panel: #101013; --panel2: #18181b; --line: #27272a;
-  --ink: #e4e4e7; --dim: #a1a1aa; --accent: #06b6d4; --stream: #06b6d4;
-  --ok: #10b981; --bad: #ef4444; --warn: #f59e0b;
-  --on-accent: #04222b; --grid: rgba(228, 228, 231, 0.055);
+  --bg: #0A0B0D; --panel: #111317; --panel2: #171A20; --line: #232730;
+  --ink: #F2F4F7; --dim: #8B92A0; --muted: #555C69;
+  --accent: #38BDF8; --stream: #38BDF8;
+  --ok: #22C55E; --warn: #EAB308; --bad: #EF4444;
+  --on-accent: #06222F; --grid: rgba(242, 244, 247, 0.05);
 }
+
 html { color-scheme: light; } html.dark { color-scheme: dark; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
-.tnum { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-sans); font-size: 14px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+/* Mono numerals: tabular + lining figures everywhere numbers render. */
+.tnum { font-variant-numeric: tabular-nums lining-nums; font-family: var(--font-mono); }
 ::selection { background: var(--accent); color: var(--on-accent); }
 input, select, textarea { outline: none; }
-input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid var(--bg); border-radius: 6px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 
-/* Ambient motion: transform/opacity only. */
-@keyframes ambient-scan { from { transform: translateY(-2px); } to { transform: translateY(100vh); } }
-.ambient-scanline { opacity: 0.5; animation: ambient-scan 16s linear infinite; will-change: transform; }
-@keyframes ambient-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
-.ambient-breathe { animation: ambient-breathe 9s ease-in-out infinite; will-change: opacity; }
-@keyframes ambient-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-.ambient-pulse { animation: ambient-pulse 2.4s ease-in-out infinite; will-change: opacity; }
+/* Hairline scrollbars: thin, square, no thumb inset. */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* Shared utilities for the terminal aesthetic. */
+.ease-terminal { transition-timing-function: var(--ease-terminal); }
+.hairline { border: 1px solid var(--line); }
+.hairline-t { border-top: 1px solid var(--line); }
+.hairline-b { border-bottom: 1px solid var(--line); }
+.hairline-l { border-left: 1px solid var(--line); }
+.hairline-r { border-right: 1px solid var(--line); }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  .ambient-scanline, .ambient-breathe, .ambient-pulse { animation: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
 }
