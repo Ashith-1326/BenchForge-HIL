@@ -53,7 +53,6 @@ services:
     healthCheckPath: /healthz
     # Paid plans only — see header note. Free tier relies on the start
     # command below running the same migration before uvicorn binds.
-    preDeployCommand: alembic upgrade head
     # Start command: migrate (idempotent), then serve. `$PORT` is injected
     # by Render; never hard-code 8000 here.
     dockerCommand: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
@@ -98,12 +97,9 @@ services:
       - key: SLACK_WEBHOOK_URL
         sync: false
       - key: CORS_ORIGINS
-        sync: false                # e.g. https://benchforge-web.onrender.com
+        value: https://benchforge-web.onrender.com
       - key: RENDER_EXTERNAL_URL
-        fromService:
-          name: benchforge-api
-          type: web
-          property: url
+        value: https://benchforge-api.onrender.com
 
   # ── Background worker (same image as API) ───────────────────────────────
   # PAID REQUIRED: Render has no free worker plan. Delete this service for
@@ -166,10 +162,7 @@ services:
       # declares `ARG NEXT_PUBLIC_API_URL` — apps/web/Dockerfile must do
       # that, otherwise the browser bundle falls back to localhost:8000.
       - key: NEXT_PUBLIC_API_URL
-        fromService:
-          name: benchforge-api
-          type: web
-          property: url
+        value: https://benchforge-api.onrender.com
 
   # ── Demo bench agent (virtual adapter, no hardware) ─────────────────────
   # PAID REQUIRED (worker). This is the always-on simulated bench that makes
@@ -184,10 +177,7 @@ services:
     dockerContext: ./apps/agent
     envVars:
       - key: API_URL
-        fromService:
-          name: benchforge-api
-          type: web
-          property: url
+        value: https://benchforge-api.onrender.com
       - key: AGENT_REGISTRATION_TOKEN
         fromService:
           name: benchforge-api
