@@ -47,7 +47,7 @@ export function ColorCycleBackdrop() {
   return (
     <div ref={rootRef} aria-hidden
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-bg">
-      <div className="bf-aurora-wash" />
+      <div className="bf-aurora-wash blur-3xl" />
       <div className="bf-dot-matrix" />
       {!reduced && <div className="bf-spotlight" />}
       <div className="bf-health-edge" data-health={health} />

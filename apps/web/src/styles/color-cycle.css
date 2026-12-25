@@ -2,10 +2,15 @@
    Cyan -> Indigo -> Rose -> Warm Amber, 22s ease-in-out, low opacity.
    GPU-only: transform + filter hue-rotate on the wash; opacity on tint edge. */
 :root {
+  /* Daylight design tokens (mirrored as Tailwind theme vars in globals.css) */
+  --bf-canvas: #F7F8FC;
+  --bf-ink: #0F172A; --bf-ink-2: #475569; --bf-ink-3: #64748B;
+  --bf-frost: rgba(255, 255, 255, 0.78);
+  --bf-frost-border: 1px solid rgba(15, 23, 42, 0.10);
   --cc-cyan: #06B6D4; --cc-indigo: #6366F1; --cc-rose: #EC4899; --cc-amber: #F59E0B;
   --cc-cycle: 22s;
   --cc-wash-opacity: 0.24;
-  --cc-dot: rgba(15, 23, 42, 0.18);
+  --cc-dot: rgba(15, 23, 42, 0.20);
   --cc-spotlight: rgba(255, 255, 255, 0.55);
 }
 .dark {
@@ -22,16 +27,16 @@
     radial-gradient(42% 38% at 84% 8%, var(--cc-indigo) 0%, transparent 72%),
     radial-gradient(40% 42% at 78% 88%, var(--cc-rose) 0%, transparent 72%),
     radial-gradient(36% 34% at 12% 92%, var(--cc-amber) 0%, transparent 70%);
-  filter: saturate(1.05);
+  filter: blur(64px) saturate(1.05);
   will-change: transform, filter;
   animation: bf-aurora var(--cc-cycle) ease-in-out infinite;
 }
 @keyframes bf-aurora {
-  0%   { transform: translate3d(-1.5%, -1%, 0) scale(1);    filter: hue-rotate(0deg) saturate(1.05); }
-  25%  { transform: translate3d(1.5%, 0.5%, 0) scale(1.04); filter: hue-rotate(38deg) saturate(1.1); }
-  50%  { transform: translate3d(1%, 1.5%, 0) scale(1.02);   filter: hue-rotate(84deg) saturate(1.05); }
-  75%  { transform: translate3d(-1%, 1%, 0) scale(1.05);   filter: hue-rotate(38deg) saturate(1.12); }
-  100% { transform: translate3d(-1.5%, -1%, 0) scale(1);    filter: hue-rotate(0deg) saturate(1.05); }
+  0%   { transform: translate3d(-1.5%, -1%, 0) scale(1);    filter: blur(64px) hue-rotate(0deg) saturate(1.05); }
+  25%  { transform: translate3d(1.5%, 0.5%, 0) scale(1.04); filter: blur(64px) hue-rotate(38deg) saturate(1.1); }
+  50%  { transform: translate3d(1%, 1.5%, 0) scale(1.02);   filter: blur(64px) hue-rotate(84deg) saturate(1.05); }
+  75%  { transform: translate3d(-1%, 1%, 0) scale(1.05);   filter: blur(64px) hue-rotate(38deg) saturate(1.12); }
+  100% { transform: translate3d(-1.5%, -1%, 0) scale(1);    filter: blur(64px) hue-rotate(0deg) saturate(1.05); }
 }
 
 .bf-dot-matrix {
@@ -60,17 +65,30 @@
 .bf-health-edge[data-health="rollback"] { --bf-edge: rgba(225, 29, 72, 0.18); opacity: 1; }
 
 /* Route progress bar fill: same cycle, sliding. */
-.bf-route-bar {
+.bf-progress-cycle {
   background: linear-gradient(90deg, var(--cc-cyan), var(--cc-indigo), var(--cc-rose), var(--cc-amber), var(--cc-cyan));
   background-size: 200% 100%;
-  animation: bf-route-slide 2.4s linear infinite;
+  animation: bf-progress-slide 2.4s linear infinite;
 }
-@keyframes bf-route-slide {
+@keyframes bf-progress-slide {
   from { background-position: 0% 0; }
   to { background-position: -200% 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bf-aurora-wash, .bf-route-bar { animation: none !important; }
+  .bf-aurora-wash, .bf-progress-cycle { animation: none !important; }
   .bf-health-edge { transition: none; }
+}
+
+/* Brand wordmark only: subtle moving gradient through the cycle palette. */
+.bf-accent-cycle-text {
+  background: linear-gradient(90deg, #0891B2, var(--cc-indigo), var(--cc-rose), #D97706, #0891B2);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  animation: bf-accent-slide 9s ease-in-out infinite;
+}
+@keyframes bf-accent-slide {
+  0%, 100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
 }

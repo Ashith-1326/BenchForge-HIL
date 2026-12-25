@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "../styles/color-cycle.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
@@ -18,10 +17,10 @@
   --bg: #F7F8FC;
   --panel: rgba(255, 255, 255, 0.78);
   --panel2: rgba(241, 245, 249, 0.72);
-  --line: rgba(15, 23, 42, 0.09);
+  --line: rgba(15, 23, 42, 0.10);
   --ink: #0F172A; --dim: #475569; --muted: #64748B;
   --accent: #4F46E5; --stream: #0891B2;
-  --ok: #059669; --warn: #D97706; --bad: #E11D48;
+  --ok: #059669; --ok-vivid: #10B981; --warn: #D97706; --bad: #E11D48;
   --on-accent: #FFFFFF; --grid: rgba(15, 23, 42, 0.07);
   --scrim: rgba(15, 23, 42, 0.28);
   --shadow-pop: 0 18px 48px -12px rgba(15, 23, 42, 0.22), 0 4px 14px -4px rgba(15, 23, 42, 0.12);
@@ -39,7 +38,7 @@
   --line: rgba(226, 232, 240, 0.10);
   --ink: #F1F5F9; --dim: #A8B3C2; --muted: #7C8DA6;
   --accent: #818CF8; --stream: #22D3EE;
-  --ok: #34D399; --warn: #FBBF24; --bad: #FB7185;
+  --ok: #34D399; --ok-vivid: #34D399; --warn: #FBBF24; --bad: #FB7185;
   --on-accent: #111827; --grid: rgba(226, 232, 240, 0.06);
   --scrim: rgba(2, 6, 23, 0.55);
   --shadow-pop: 0 18px 48px -12px rgba(0, 0, 0, 0.55), 0 4px 14px -4px rgba(0, 0, 0, 0.4);
@@ -68,7 +67,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
 /* Frosted surface: translucent panel + blur so the aurora reads through.
    Soft elevation is reserved for drawers/modals/palette (.pop). */
-.frost { backdrop-filter: blur(16px) saturate(1.45); -webkit-backdrop-filter: blur(16px) saturate(1.45); }
+.frost { backdrop-filter: blur(24px) saturate(1.45); -webkit-backdrop-filter: blur(24px) saturate(1.45); } /* backdrop-blur-xl */
 .frost-soft { backdrop-filter: blur(10px) saturate(1.3); -webkit-backdrop-filter: blur(10px) saturate(1.3); }
 .pop { box-shadow: var(--shadow-pop); }
 .scrim { background: var(--scrim); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }

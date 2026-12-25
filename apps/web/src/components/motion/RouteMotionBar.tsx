@@ -95,7 +95,7 @@ export function RouteMotionBar() {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-[3px]">
-      <motion.div className="bf-route-bar h-full w-full origin-left" style={{ scaleX, opacity }} />
+      <motion.div className="bf-progress-cycle h-full w-full origin-left" style={{ scaleX, opacity }} />
     </div>
   );
 }

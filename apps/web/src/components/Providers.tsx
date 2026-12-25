@@ -1,10 +1,7 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MotionConfig } from "framer-motion";
 import { useAuth } from "@/lib/auth-store";
-import { ColorCycleBackdrop } from "./motion/ColorCycleBackdrop";
-import { RouteMotionBar } from "./motion/RouteMotionBar";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient({
@@ -13,14 +10,12 @@ export function Providers({ children }: { children: ReactNode }) {
   const hydrate = useAuth((s) => s.hydrate);
   useEffect(() => {
     hydrate();
-    const saved = localStorage.getItem("benchforge.theme");
+    const saved = localStorage.getItem("benchforge.theme.v2");
     const dark = saved === "dark"; // bright default
     document.documentElement.classList.toggle("dark", dark);
   }, [hydrate]);
   return (
-    <QueryClientProvider client={client}>
-      <MotionConfig reducedMotion="user"><ColorCycleBackdrop /><RouteMotionBar /><div className="relative z-10">{children}</div></MotionConfig>
-    </QueryClientProvider>
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
 }
 export function ThemeToggle() {
@@ -32,7 +27,7 @@ export function ThemeToggle() {
       onClick={() => {
         const next = !document.documentElement.classList.contains("dark");
         document.documentElement.classList.toggle("dark", next);
-        localStorage.setItem("benchforge.theme", next ? "dark" : "light");
+        localStorage.setItem("benchforge.theme.v2", next ? "dark" : "light");
         setDark(next);
       }}>
       {dark ? "Light" : "Dark"}

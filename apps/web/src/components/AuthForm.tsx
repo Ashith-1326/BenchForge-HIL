@@ -42,7 +42,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
             <div className="font-mono text-lg font-semibold tracking-tight text-ink">
-              BenchForge <span className="text-sm font-normal text-muted">HIL</span>
+              <span className="bf-accent-cycle-text">BenchForge</span> <span className="text-sm font-normal text-muted">HIL</span>
             </div>
             <p className="mt-1 text-sm text-dim">
               {mode === "login" ? "Sign in to the fleet console." : "Create your org and first bench fleet."}
